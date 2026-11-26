@@ -1,0 +1,35 @@
+# OpenTelemetry Collector: receives OTLP from every service and fans it out.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 2s
+
+exporters:
+  # Application logs and traces to Elasticsearch.
+  elasticsearch:
+    endpoints: ["${env:ELASTIC_ENDPOINT}"]
+    user: elastic
+    password: "${env:ELASTIC_PASSWORD}"
+    logs_index: researchagent-logs
+    traces_index: researchagent-traces
+  # Request/response and error records to the telemetry ingest service, as OTLP JSON.
+  otlphttp/ingest:
+    endpoint: "${env:TELEMETRY_INGEST_ENDPOINT}"
+    encoding: json
+    compression: none
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [elasticsearch, otlphttp/ingest]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [elasticsearch, otlphttp/ingest]

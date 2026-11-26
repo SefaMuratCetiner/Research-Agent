@@ -1,0 +1,16 @@
+using ResearchAgent.SharedKernel;
+
+namespace AgentExecution.Application;
+
+public static class AgentErrors
+{
+    public static readonly Error InvalidModelOutput = Error.Unexpected("agent.invalid_model_output", "The model output did not match the expected shape.");
+    public static readonly Error EmptyPlan = Error.Unexpected("agent.empty_plan", "The planner produced no sub-questions.");
+    public static readonly Error NoSources = Error.Unexpected("agent.no_sources", "No search result could be captured.");
+    public static readonly Error EmptyReport = Error.Unexpected("agent.empty_report", "The synthesizer produced no cited sentences.");
+    public static readonly Error ReportUnsupported = Error.Unexpected("agent.report_unsupported", "No sentence of the report passed the citation check.");
+    public static readonly Error SourcesUnavailable = Error.Unexpected("agent.sources_unavailable", "The Sources service did not answer.");
+    public static readonly Error KnowledgeUnavailable = Error.Unexpected("agent.knowledge_unavailable", "The Knowledge service did not answer.");
+    public static readonly Error SnapshotNotFound = Error.NotFound("agent.snapshot_not_found", "The snapshot does not exist.");
+    public static readonly Error CaptureFailed = Error.Unexpected("agent.capture_failed", "The page could not be captured.");
+}

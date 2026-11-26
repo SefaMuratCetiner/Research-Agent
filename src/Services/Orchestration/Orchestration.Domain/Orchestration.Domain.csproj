@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain ring: references only the shared kernel. No packages. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.SharedKernel\ResearchAgent.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

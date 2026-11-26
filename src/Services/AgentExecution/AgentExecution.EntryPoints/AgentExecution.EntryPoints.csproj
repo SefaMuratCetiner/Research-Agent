@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Entry-point ring: one message handler per step command. Translate, then call the step executor. -->
+  <ItemGroup>
+    <ProjectReference Include="..\AgentExecution.Application\AgentExecution.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
+  </ItemGroup>
+</Project>

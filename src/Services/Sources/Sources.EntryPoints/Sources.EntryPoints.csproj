@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Entry-point ring: internal HTTP API used by Agent Execution. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Sources.Application\Sources.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />
+  </ItemGroup>
+</Project>

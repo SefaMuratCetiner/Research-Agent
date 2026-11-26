@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\AgentExecution\AgentExecution.Application\AgentExecution.Application.csproj" />
+  </ItemGroup>
+</Project>

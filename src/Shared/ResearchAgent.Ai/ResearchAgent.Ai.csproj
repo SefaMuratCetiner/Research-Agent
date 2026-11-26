@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reusable adapter: Anthropic and OpenAI providers, routing by purpose, pricing, budget and cache decorators. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ResearchAgent.Ai.Abstractions\ResearchAgent.Ai.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="OpenAI" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ResearchAgent.Ai.Tests" />
+  </ItemGroup>
+</Project>

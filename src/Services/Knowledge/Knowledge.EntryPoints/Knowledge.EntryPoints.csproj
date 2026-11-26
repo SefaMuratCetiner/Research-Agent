@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Entry-point ring: knowledge and report API, the run-completed consumer and the embedding job. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Knowledge.Application\Knowledge.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
+  </ItemGroup>
+</Project>

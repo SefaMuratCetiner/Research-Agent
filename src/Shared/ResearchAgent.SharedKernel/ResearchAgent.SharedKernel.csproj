@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Base primitives. Standard library only: no package references allowed here. -->
+</Project>

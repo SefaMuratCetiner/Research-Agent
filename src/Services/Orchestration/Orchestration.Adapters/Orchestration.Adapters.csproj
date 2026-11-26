@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adapter ring: Postgres repository, read-side queries, run event log, migrations. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Orchestration.Application\Orchestration.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Persistence\ResearchAgent.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ResearchAgent.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+</Project>

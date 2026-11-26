@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Entry-point ring: HTTP endpoints, SSE, message handlers and the lease recovery job. Each one only translates and calls ISender. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Orchestration.Application\Orchestration.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Versioned integration messages and the HTTP contracts shared between services. Standard library only. -->
+</Project>

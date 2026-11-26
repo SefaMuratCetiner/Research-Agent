@@ -1,0 +1,131 @@
+# ResearchAgentV4
+
+A research agent as .NET 10 microservices orchestrated with .NET Aspire. A question goes in through the API, an
+orchestrator plans it, parallel sub-researchers search the web (Tavily) and capture pages as immutable snapshots, every
+claim is checked twice (its quote must be in the stored page, and a judge from the other model provider must agree it
+supports the claim), and a report is written only from checked findings and then checked again sentence by sentence.
+Runs survive crashes and resume where they stopped. Each run has a hard budget (at most $0.50).
+
+The design and its decision records are in the architecture document (Claude Doc). This README covers the code.
+
+## Services
+
+| Service | Project | Owns | Talks to |
+|---|---|---|---|
+| Orchestration | `src/Services/Orchestration` | Runs, steps, findings, budget. The only budget authority; never calls a model. Public API + SSE. | RabbitMQ |
+| Agent Execution | `src/Services/AgentExecution` | Stateless roles: planner, sub-researcher, verifier, synthesizer, report checker. Model-call cache. | RabbitMQ, Sources, Knowledge, Anthropic, OpenAI |
+| Sources | `src/Services/Sources` | Tavily search, SSRF-safe fetching, robots.txt, snapshots (SHA-256), quote location and matching. | Tavily, the web |
+| Knowledge | `src/Services/Knowledge` | Archived reports and verified findings; hybrid pgvector + full-text recall. Findings never go stale. | RabbitMQ, OpenAI embeddings |
+| Provenance | `src/Services/Provenance` | Append-only audit ledger of run events and every priced call; cost queries. | RabbitMQ |
+| Telemetry ingest | `src/Services/Telemetry` | Request/response and error records from OTLP, in Postgres. | OTel Collector |
+
+Each service has its own Postgres database and follows the same rings: `Domain` (Orchestration only), `Application`
+(use cases and ports, no framework or vendor packages), `Adapters`, `EntryPoints`, `Host` (the composition root).
+`tests/Architecture.Tests` enforces this on the compiled assemblies.
+
+Shared code in `src/Shared`: `SharedKernel` (Result, Error, Money, clock, ids), `Contracts` (messages and internal HTTP
+shapes), `Application.Abstractions` (mediator, unit of work, outbox, message handler ports), `Persistence`
+(Dapper/Npgsql unit of work with outbox and inbox, migration runner), `Messaging` (RabbitMQ topology, outbox relay,
+consumer with retry queues and dead-letter queue, replay), `Ai.Abstractions` and `Ai` (Anthropic and OpenAI providers
+behind a cache → budget → routing pipeline), `ServiceDefaults`, `Web`.
+
+## How a run works
+
+1. `POST /research-runs` creates the run (idempotent with an `Idempotency-Key` header) and reserves the planner's share.
+2. The planner recalls earlier verified findings from Knowledge, reuses the ones that answer part of the question, and
+   plans up to six sub-questions with search queries.
+3. Sub-researchers run in parallel, each with its own slice of the budget: search, capture up to four pages, extract
+   claims with verbatim quotes, and locate each quote in the snapshot. A quote that is not in the stored text is dropped.
+4. The verifier re-checks every quote at its offsets (no model) and asks a judge from the other provider whether the
+   quote supports the claim. Only findings that pass both are citable.
+5. The synthesizer writes a structured JSON report that cites findings by label; the code maps labels to finding ids and
+   builds the citation list from finding data, never from model text.
+6. The report checker judges each sentence against the quotes it cites, removes unsupported and partial sentences,
+   checks the summary, and rebuilds citations.
+7. The finished run is published; Knowledge archives the report and the verified findings, Provenance records it.
+
+**Crash recovery.** Every step is a message. A worker that dies leaves its message unacknowledged and the broker gives it
+to the next worker; a step that goes quiet past its lease is sent again by the lease recovery job (up to three
+attempts). Model and search responses are stored by a deterministic call key (run, step, purpose, item), so a resumed
+step replays what it already paid for. Results of a stale attempt are ignored.
+
+**Budget.** Orchestration reserves a cap for each step before dispatching it. In the worker, every model call and search
+reserves its worst-case cost against that cap first and commits the actual cost after; if the worst case does not fit,
+the output allowance shrinks to what is affordable or the call is refused. A run can never spend past its budget.
+
+## Run it locally
+
+Prerequisites: .NET SDK 10.0.100 or later, Docker (Aspire starts Postgres with pgvector, RabbitMQ, Elasticsearch and
+the OpenTelemetry Collector as containers).
+
+Set the three secrets once (they are Aspire parameters kept in user secrets, never in files):
+
+```bash
+cd src/AppHost/ResearchAgent.AppHost
+dotnet user-secrets set "Parameters:anthropic-api-key" "<your Anthropic key>"
+dotnet user-secrets set "Parameters:openai-api-key" "<your OpenAI key>"
+dotnet user-secrets set "Parameters:tavily-api-key" "<your Tavily key>"
+dotnet run
+```
+
+The Aspire dashboard shows every resource. Then, against the `orchestration` endpoint:
+
+```bash
+curl -X POST http://localhost:<port>/research-runs \
+  -H "Content-Type: application/json" -H "Idempotency-Key: my-first-run" \
+  -d '{"question": "What changed in .NET 10 for ASP.NET Core?", "budgetUsd": 0.30}'
+# 202 Accepted, with links to the status, the event stream and the report
+
+curl http://localhost:<port>/research-runs/<runId>            # status, steps, spend
+curl -N http://localhost:<port>/research-runs/<runId>/events  # server-sent events, resumable with Last-Event-ID
+curl http://localhost:<port>/research-runs/<runId>/report     # structured JSON report with citations
+curl -X POST http://localhost:<port>/research-runs/<runId>/cancel
+curl -X POST "http://localhost:<port>/admin/dead-letters/replay?max=100"
+```
+
+Other APIs: Knowledge `GET /reports`, `GET /reports/{runId}`, `POST /knowledge/search`; Provenance
+`GET /provenance/runs/{runId}/timeline`, `GET /provenance/runs/{runId}/costs`, `GET /provenance/costs?from=&to=`.
+OpenAPI for Orchestration is at `/openapi/v1.json`.
+
+## Configuration
+
+All options are typed and validated at startup; a bad value stops the host.
+
+- `Orchestration` (Orchestration host): `MaxBudgetUsd` (0.50), `MinBudgetUsd` (0.05), budget shares per role,
+  `MinimumStepUsd`, `MaxSubQuestions`, leases per role, `MaxAttempts`, `LeaseRecovery`.
+- `Ai` (Agent Execution host): `Routes` map a purpose (`plan`, `extract`, `judge`, `judge-alt`, `synthesize`) to a
+  provider, model and effort; `Prices` per model; `CrossProviderPairs` forces extract/judge and synthesize/judge onto
+  different providers.
+- `AgentExecution`: search price, results per query, sources per sub-question, page length, judge batch size,
+  parallelism, output allowances.
+- `Tavily` and `Fetch` (Sources host): search depth, fetch size and time limits, redirects, robots agent token.
+
+Defaults route planning and synthesis to `claude-opus-5-5`, extraction to `claude-haiku-5-5`, and judging to OpenAI
+`gpt-5-mini`. **Check the OpenAI model name and its prices in `src/Services/AgentExecution/AgentExecution.Host/appsettings.json`
+before the first real run**, and the Tavily credit price (`SearchCostUsd`, 0.008 by default).
+
+## Tests
+
+```bash
+dotnet test --solution ResearchAgentV4.slnx
+```
+
+- Unit tests: the run state machine and budget rules, the AI pipeline (cache, budget, clamping, cross-provider routing),
+  every agent role with scripted models, quote matching, SSRF address rules, the safe fetcher against a loopback server,
+  robots.txt, HTML extraction, OTLP parsing.
+- Architecture tests: cores free of frameworks and vendors, rings depend inward, no service references another.
+- Integration tests (`tests/ResearchAgent.IntegrationTests`): Orchestration, Agent Execution, Sources and Knowledge run in
+  one process over real HTTP, Postgres and RabbitMQ, with fake models, search, pages and embeddings. They cover a full
+  run with citation checks against stored snapshots, idempotency, SSE replay, reuse of earlier findings, and a worker
+  killed mid-step that resumes and replays its stored calls. They need Postgres 16+ with pgvector and RabbitMQ on
+  localhost (`RA_IT_POSTGRES`, `RA_IT_RABBITMQ` override the connection strings) and create and drop their own
+  databases and RabbitMQ virtual host.
+
+## Known limits
+
+- PDFs and other non-HTML pages are not captured.
+- Reused findings are judged again in the new run (a small cost); they are never treated as stale.
+- Telemetry ingest stores request and error metadata from spans and logs, not request or response bodies.
+- Embedding calls in Knowledge are not charged to a run's budget.
+- Not exercised here: live Anthropic, OpenAI and Tavily calls, the Aspire AppHost with containers, and the collector's
+  Elasticsearch exporter. The integration tests replace those at their ports.

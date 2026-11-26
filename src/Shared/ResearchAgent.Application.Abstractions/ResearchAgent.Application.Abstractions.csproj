@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared kernel, application capability: mediator, unit of work, outbox and handler ports. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ResearchAgent.SharedKernel\ResearchAgent.SharedKernel.csproj" />
+    <ProjectReference Include="..\ResearchAgent.Contracts\ResearchAgent.Contracts.csproj" />
+  </ItemGroup>
+</Project>

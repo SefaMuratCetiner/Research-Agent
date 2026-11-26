@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ports for model access, in plain .NET types. Cores reference this; provider SDKs stay in ResearchAgent.Ai. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ResearchAgent.SharedKernel\ResearchAgent.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

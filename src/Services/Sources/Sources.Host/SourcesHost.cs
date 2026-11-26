@@ -1,0 +1,60 @@
+using Npgsql;
+using ResearchAgent.Messaging;
+using ResearchAgent.Persistence;
+using ResearchAgent.SharedKernel;
+using ResearchAgent.Web;
+using Sources.Adapters;
+using Sources.Application;
+using Sources.EntryPoints;
+
+namespace Sources.Host;
+
+public static class SourcesHost
+{
+    public const string ServiceName = "sources";
+    public const string DatabaseName = "sources-db";
+
+    public static WebApplicationBuilder ConfigureSources(this WebApplicationBuilder builder)
+    {
+        builder.AddServiceDefaults();
+        var configuration = builder.Configuration;
+        var services = builder.Services;
+
+        var tavily = configuration.GetSection(TavilyOptions.SectionName).Get<TavilyOptions>() ?? new TavilyOptions();
+        var fetch = configuration.GetSection(FetchOptions.SectionName).Get<FetchOptions>() ?? new FetchOptions();
+        var problems = fetch.Validate().ToList();
+        if (tavily.SearchDepth is not ("basic" or "advanced"))
+        {
+            problems.Add("Tavily:SearchDepth must be basic or advanced.");
+        }
+
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException("Invalid configuration: " + string.Join(" ", problems));
+        }
+
+        ErrorCatalog.EnsureValid(ErrorCatalog.Collect(typeof(SourcesErrors)));
+
+        services.AddPostgresPersistence(configuration.GetConnectionString(DatabaseName)
+            ?? throw new InvalidOperationException($"Connection string '{DatabaseName}' is missing."));
+        services.AddRabbitMessaging(messaging =>
+        {
+            configuration.GetSection(MessagingOptions.SectionName).Bind(messaging);
+            messaging.ConnectionString = configuration.GetConnectionString("rabbitmq") ?? messaging.ConnectionString;
+            messaging.ServiceName = ServiceName;
+        });
+        services.AddSourcesAdapters(tavily, fetch);
+        services.AddSourcesFeatures();
+        services.AddProblemDetailsDefaults();
+        return builder;
+    }
+
+    public static async Task<WebApplication> StartSourcesAsync(this WebApplication app, CancellationToken cancellationToken = default)
+    {
+        await MigrationRunner.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), AdaptersModule.MigrationsAssembly, cancellationToken);
+        app.UseProblemDetailsDefaults();
+        app.MapDefaultEndpoints();
+        app.MapSourcesEndpoints();
+        return app;
+    }
+}

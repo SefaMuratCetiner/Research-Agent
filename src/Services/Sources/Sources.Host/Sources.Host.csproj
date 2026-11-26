@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Composition root of the Sources service. -->
+  <PropertyGroup>
+    <UserSecretsId>researchagentv4-sources</UserSecretsId>
+    <ContainerRepository>researchagent/sources</ContainerRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sources.EntryPoints\Sources.EntryPoints.csproj" />
+    <ProjectReference Include="..\Sources.Adapters\Sources.Adapters.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

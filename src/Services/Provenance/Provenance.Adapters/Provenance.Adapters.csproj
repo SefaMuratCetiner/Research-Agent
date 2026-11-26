@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Provenance.Application\Provenance.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Persistence\ResearchAgent.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+</Project>

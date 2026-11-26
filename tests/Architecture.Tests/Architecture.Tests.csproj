@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Orchestration\Orchestration.Host\Orchestration.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\AgentExecution\AgentExecution.Host\AgentExecution.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\Sources\Sources.Host\Sources.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\Knowledge\Knowledge.Host\Knowledge.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\Provenance\Provenance.Host\Provenance.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\Telemetry\Telemetry.Host\Telemetry.Host.csproj" />
+  </ItemGroup>
+</Project>

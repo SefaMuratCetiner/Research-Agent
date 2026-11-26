@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Telemetry ingest: an OTLP/HTTP JSON receiver behind the OpenTelemetry Collector. -->
+  <PropertyGroup>
+    <ContainerRepository>researchagent/telemetry-ingest</ContainerRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Telemetry.Adapters\Telemetry.Adapters.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application ring of Sources: capture, search and quote checks, plus the pure text and URL rules. No third-party packages. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sources.Tests" />
+  </ItemGroup>
+</Project>

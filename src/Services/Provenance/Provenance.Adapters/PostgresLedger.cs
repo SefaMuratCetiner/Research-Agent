@@ -1,0 +1,98 @@
+using System.Reflection;
+using Dapper;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+using Provenance.Application;
+using ResearchAgent.Contracts;
+using ResearchAgent.Persistence;
+
+namespace Provenance.Adapters;
+
+public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession session) : ILedger
+{
+    private const string CostSelect =
+        """
+        SELECT payload->>'purpose' AS Purpose, payload->>'provider' AS Provider, payload->>'model' AS Model,
+               count(*) AS Calls, count(*) FILTER (WHERE (payload->>'cacheHit')::boolean) AS CacheHits,
+               coalesce(sum((payload->>'inputTokens')::bigint), 0) AS InputTokens,
+               coalesce(sum((payload->>'outputTokens')::bigint), 0) AS OutputTokens,
+               coalesce(sum((payload->>'searches')::bigint), 0) AS Searches,
+               coalesce(sum((payload->>'costUsd')::numeric), 0) AS CostUsd
+        FROM ledger_entries
+        """;
+
+    public async Task AppendAsync(Guid messageId, Guid? runId, IIntegrationMessage message, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var (connection, transaction) = await session.GetAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO ledger_entries (message_id, run_id, type, payload, recorded_at)
+            VALUES (@MessageId, @RunId, @Type, @Payload::jsonb, @Now)
+            ON CONFLICT (message_id) DO NOTHING
+            """,
+            new { MessageId = messageId, RunId = runId, Type = MessageSerializer.TypeName(message), Payload = MessageSerializer.Serialize(message), Now = now },
+            transaction, cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<LedgerEntry>> TimelineAsync(Guid runId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<EntryRow>(new CommandDefinition(
+            """
+            SELECT sequence AS Sequence, message_id AS MessageId, run_id AS RunId, type AS Type, payload::text AS PayloadJson, recorded_at AS RecordedAt
+            FROM ledger_entries WHERE run_id = @RunId ORDER BY sequence
+            """, new { RunId = runId }, cancellationToken: cancellationToken));
+        return rows.Select(r => new LedgerEntry(r.Sequence, r.MessageId, r.RunId, r.Type, r.PayloadJson, r.RecordedAt)).ToList();
+    }
+
+    public async Task<RunCosts> CostsAsync(Guid runId, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var lines = (await connection.QueryAsync<CostRow>(new CommandDefinition(
+            CostSelect + " WHERE run_id = @RunId AND type = 'TokenUsageRecordedV1' GROUP BY 1, 2, 3 ORDER BY 9 DESC",
+            new { RunId = runId }, cancellationToken: cancellationToken))).Select(ToLine).ToList();
+        return new RunCosts(runId, lines.Sum(l => l.CostUsd), lines);
+    }
+
+    public async Task<IReadOnlyList<CostLine>> CostsBetweenAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return (await connection.QueryAsync<CostRow>(new CommandDefinition(
+            CostSelect + " WHERE type = 'TokenUsageRecordedV1' AND recorded_at >= @From AND recorded_at < @To GROUP BY 1, 2, 3 ORDER BY 9 DESC",
+            new { From = from, To = to }, cancellationToken: cancellationToken))).Select(ToLine).ToList();
+    }
+
+    private static CostLine ToLine(CostRow r) =>
+        new(r.Purpose ?? "", r.Provider ?? "", r.Model ?? "", r.Calls, r.CacheHits, r.InputTokens, r.OutputTokens, r.Searches, r.CostUsd);
+
+    private sealed class EntryRow
+    {
+        public long Sequence { get; init; }
+        public Guid MessageId { get; init; }
+        public Guid? RunId { get; init; }
+        public string Type { get; init; } = default!;
+        public string PayloadJson { get; init; } = default!;
+        public DateTimeOffset RecordedAt { get; init; }
+    }
+
+    private sealed class CostRow
+    {
+        public string? Purpose { get; init; }
+        public string? Provider { get; init; }
+        public string? Model { get; init; }
+        public long Calls { get; init; }
+        public long CacheHits { get; init; }
+        public long InputTokens { get; init; }
+        public long OutputTokens { get; init; }
+        public long Searches { get; init; }
+        public decimal CostUsd { get; init; }
+    }
+}
+
+public static class AdaptersModule
+{
+    public static Assembly MigrationsAssembly => typeof(AdaptersModule).Assembly;
+
+    public static IServiceCollection AddProvenanceAdapters(this IServiceCollection services) =>
+        services.AddScoped<ILedger, PostgresLedger>();
+}

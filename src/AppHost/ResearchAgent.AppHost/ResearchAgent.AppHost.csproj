@@ -1,0 +1,26 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+  <!-- Local orchestration of every container and service. Secrets come from parameters (user secrets), never from files. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>researchagentv4-apphost</UserSecretsId>
+    <!-- The Aspire CLI bundle is optional; the AppHost runs with dotnet run. -->
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" />
+    <PackageReference Include="Aspire.Hosting.Elasticsearch" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Services\Orchestration\Orchestration.Host\Orchestration.Host.csproj" />
+    <ProjectReference Include="..\..\Services\AgentExecution\AgentExecution.Host\AgentExecution.Host.csproj" />
+    <ProjectReference Include="..\..\Services\Sources\Sources.Host\Sources.Host.csproj" />
+    <ProjectReference Include="..\..\Services\Knowledge\Knowledge.Host\Knowledge.Host.csproj" />
+    <ProjectReference Include="..\..\Services\Provenance\Provenance.Host\Provenance.Host.csproj" />
+    <ProjectReference Include="..\..\Services\Telemetry\Telemetry.Host\Telemetry.Host.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="otel-collector.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

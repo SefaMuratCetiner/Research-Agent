@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    End-to-end tests of the real services in one process, over real HTTP, Postgres and RabbitMQ. Models, web search,
+    page fetches and embeddings are faked. Needs Postgres (with pgvector) and RabbitMQ on localhost; see README.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\Services\Orchestration\Orchestration.Host\Orchestration.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\AgentExecution\AgentExecution.Host\AgentExecution.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\Sources\Sources.Host\Sources.Host.csproj" />
+    <ProjectReference Include="..\..\src\Services\Knowledge\Knowledge.Host\Knowledge.Host.csproj" />
+  </ItemGroup>
+</Project>

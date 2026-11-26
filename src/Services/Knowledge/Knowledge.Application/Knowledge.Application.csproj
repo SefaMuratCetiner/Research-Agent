@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application ring of Knowledge: archive finished runs, embed findings, hybrid recall. No third-party packages. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Ai.Abstractions\ResearchAgent.Ai.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ResearchAgent.IntegrationTests" />
+  </ItemGroup>
+</Project>

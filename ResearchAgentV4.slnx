@@ -1,0 +1,63 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/AppHost/">
+    <Project Path="src/AppHost/ResearchAgent.AppHost/ResearchAgent.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/AgentExecution/">
+    <Project Path="src/Services/AgentExecution/AgentExecution.Adapters/AgentExecution.Adapters.csproj" />
+    <Project Path="src/Services/AgentExecution/AgentExecution.Application/AgentExecution.Application.csproj" />
+    <Project Path="src/Services/AgentExecution/AgentExecution.EntryPoints/AgentExecution.EntryPoints.csproj" />
+    <Project Path="src/Services/AgentExecution/AgentExecution.Host/AgentExecution.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Knowledge/">
+    <Project Path="src/Services/Knowledge/Knowledge.Adapters/Knowledge.Adapters.csproj" />
+    <Project Path="src/Services/Knowledge/Knowledge.Application/Knowledge.Application.csproj" />
+    <Project Path="src/Services/Knowledge/Knowledge.EntryPoints/Knowledge.EntryPoints.csproj" />
+    <Project Path="src/Services/Knowledge/Knowledge.Host/Knowledge.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Orchestration/">
+    <Project Path="src/Services/Orchestration/Orchestration.Adapters/Orchestration.Adapters.csproj" />
+    <Project Path="src/Services/Orchestration/Orchestration.Application/Orchestration.Application.csproj" />
+    <Project Path="src/Services/Orchestration/Orchestration.Domain/Orchestration.Domain.csproj" />
+    <Project Path="src/Services/Orchestration/Orchestration.EntryPoints/Orchestration.EntryPoints.csproj" />
+    <Project Path="src/Services/Orchestration/Orchestration.Host/Orchestration.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Provenance/">
+    <Project Path="src/Services/Provenance/Provenance.Adapters/Provenance.Adapters.csproj" />
+    <Project Path="src/Services/Provenance/Provenance.Application/Provenance.Application.csproj" />
+    <Project Path="src/Services/Provenance/Provenance.EntryPoints/Provenance.EntryPoints.csproj" />
+    <Project Path="src/Services/Provenance/Provenance.Host/Provenance.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Sources/">
+    <Project Path="src/Services/Sources/Sources.Adapters/Sources.Adapters.csproj" />
+    <Project Path="src/Services/Sources/Sources.Application/Sources.Application.csproj" />
+    <Project Path="src/Services/Sources/Sources.EntryPoints/Sources.EntryPoints.csproj" />
+    <Project Path="src/Services/Sources/Sources.Host/Sources.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Telemetry/">
+    <Project Path="src/Services/Telemetry/Telemetry.Adapters/Telemetry.Adapters.csproj" />
+    <Project Path="src/Services/Telemetry/Telemetry.Application/Telemetry.Application.csproj" />
+    <Project Path="src/Services/Telemetry/Telemetry.Host/Telemetry.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/ResearchAgent.Ai.Abstractions/ResearchAgent.Ai.Abstractions.csproj" />
+    <Project Path="src/Shared/ResearchAgent.Ai/ResearchAgent.Ai.csproj" />
+    <Project Path="src/Shared/ResearchAgent.Application.Abstractions/ResearchAgent.Application.Abstractions.csproj" />
+    <Project Path="src/Shared/ResearchAgent.Contracts/ResearchAgent.Contracts.csproj" />
+    <Project Path="src/Shared/ResearchAgent.Messaging/ResearchAgent.Messaging.csproj" />
+    <Project Path="src/Shared/ResearchAgent.Persistence/ResearchAgent.Persistence.csproj" />
+    <Project Path="src/Shared/ResearchAgent.ServiceDefaults/ResearchAgent.ServiceDefaults.csproj" />
+    <Project Path="src/Shared/ResearchAgent.SharedKernel/ResearchAgent.SharedKernel.csproj" />
+    <Project Path="src/Shared/ResearchAgent.Web/ResearchAgent.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentExecution.Tests/AgentExecution.Tests.csproj" />
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/Orchestration.Tests/Orchestration.Tests.csproj" />
+    <Project Path="tests/ResearchAgent.Ai.Tests/ResearchAgent.Ai.Tests.csproj" />
+    <Project Path="tests/ResearchAgent.IntegrationTests/ResearchAgent.IntegrationTests.csproj" />
+    <Project Path="tests/Sources.Tests/Sources.Tests.csproj" />
+    <Project Path="tests/Telemetry.Tests/Telemetry.Tests.csproj" />
+  </Folder>
+</Solution>

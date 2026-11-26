@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Composition root of the Orchestration deployable. The only project that sees every ring. -->
+  <PropertyGroup>
+    <UserSecretsId>researchagentv4-orchestration</UserSecretsId>
+    <ContainerRepository>researchagent/orchestration</ContainerRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orchestration.EntryPoints\Orchestration.EntryPoints.csproj" />
+    <ProjectReference Include="..\Orchestration.Adapters\Orchestration.Adapters.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

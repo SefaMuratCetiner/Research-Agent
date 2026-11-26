@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Telemetry\Telemetry.Application\Telemetry.Application.csproj" />
+  </ItemGroup>
+</Project>

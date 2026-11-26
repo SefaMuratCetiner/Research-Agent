@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application ring of Provenance and Usage: an append-only ledger of what happened in each run and what it cost. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
