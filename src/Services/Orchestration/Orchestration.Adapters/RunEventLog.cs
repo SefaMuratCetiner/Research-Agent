@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Dapper;
-using Orchestration.Application.Abstractions;
+using Orchestration.Application.Shared;
 using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
 

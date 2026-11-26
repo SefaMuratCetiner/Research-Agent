@@ -1,9 +1,7 @@
-using System.Reflection;
 using Dapper;
-using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using Provenance.Application;
-using ResearchAgent.Contracts;
+using Provenance.Application.Shared;
+using ResearchAgent.Contracts.Shared;
 using ResearchAgent.Persistence;
 
 namespace Provenance.Adapters;
@@ -87,12 +85,4 @@ public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession sessi
         public long Searches { get; init; }
         public decimal CostUsd { get; init; }
     }
-}
-
-public static class AdaptersModule
-{
-    public static Assembly MigrationsAssembly => typeof(AdaptersModule).Assembly;
-
-    public static IServiceCollection AddProvenanceAdapters(this IServiceCollection services) =>
-        services.AddScoped<ILedger, PostgresLedger>();
 }

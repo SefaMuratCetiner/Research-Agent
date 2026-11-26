@@ -1,4 +1,4 @@
-using ResearchAgent.Contracts;
+using ResearchAgent.Contracts.Runs;
 
 namespace AgentExecution.Application.Roles;
 

@@ -9,8 +9,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Orchestration.Host;
-using ResearchAgent.Ai;
-using Sources.Application;
+using ResearchAgent.Ai.Abstractions.Embeddings;
+using ResearchAgent.Ai.Providers;
+using ResearchAgent.IntegrationTests.Fakes;
+using Sources.Application.CaptureSnapshot;
+using Sources.Application.SearchWeb;
 using Sources.Host;
 
 namespace ResearchAgent.IntegrationTests;
@@ -210,6 +213,3 @@ public sealed class SystemFixture : IAsyncLifetime
         }
     }
 }
-
-[CollectionDefinition(nameof(SystemCollection))]
-public sealed class SystemCollection : ICollectionFixture<SystemFixture>;

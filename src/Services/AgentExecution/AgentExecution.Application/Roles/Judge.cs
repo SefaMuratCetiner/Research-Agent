@@ -1,6 +1,7 @@
 using System.Text;
-using AgentExecution.Application.Steps;
-using ResearchAgent.Ai;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application.Roles;
@@ -37,7 +38,7 @@ public sealed class Judge(ITextGenerator models, AgentExecutionOptions options)
     {
         var verdicts = Enumerable.Repeat(Unsupported, items.Count).ToArray();
         var batches = items.Select((item, index) => (item, index)).Chunk(options.JudgeBatchSize).ToList();
-        var results = await Steps.Parallel.MapAsync(batches, options.MaxParallelism, async (batch, ct) =>
+        var results = await BoundedParallel.MapAsync(batches, options.MaxParallelism, async (batch, ct) =>
         {
             var prompt = new StringBuilder();
             for (var i = 0; i < batch.Length; i++)

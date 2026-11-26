@@ -1,6 +1,6 @@
 using Dapper;
 using Npgsql;
-using Orchestration.Application.Abstractions;
+using Orchestration.Application.Shared;
 
 namespace Orchestration.Adapters;
 

@@ -1,5 +1,7 @@
-using AgentExecution.Application.Steps;
-using ResearchAgent.Contracts;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Contracts.Runs;
+using ResearchAgent.Contracts.Steps;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application.Roles;
@@ -94,7 +96,7 @@ public sealed class ReportChecker(Judge judge) : IAgentRole<ExecuteReportCheckV1
             cancellationToken);
         if (verdict.IsFailure)
         {
-            return verdict.Error == ResearchAgent.Ai.AiErrors.BudgetExceeded ? fallback : Result.Failure<string>(verdict.Error);
+            return verdict.Error == AiErrors.BudgetExceeded ? fallback : Result.Failure<string>(verdict.Error);
         }
 
         return verdict.Value.Values[0] == Judge.Supported ? command.Report.Summary : fallback;

@@ -95,8 +95,10 @@ public sealed partial class OutboxRelay(
                 properties.Headers["traceparent"] = row.TraceParent;
             }
 
+            using var publishTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            publishTimeout.CancelAfter(options.PublishTimeout);
             await channel.BasicPublishAsync(options.Exchange, row.Type, mandatory: false, properties,
-                Encoding.UTF8.GetBytes(row.Payload), cancellationToken);
+                Encoding.UTF8.GetBytes(row.Payload), publishTimeout.Token);
         }
 
         await connection.ExecuteAsync(new CommandDefinition(

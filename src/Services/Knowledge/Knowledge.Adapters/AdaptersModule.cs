@@ -1,6 +1,6 @@
 using System.Reflection;
 using Dapper;
-using Knowledge.Application;
+using Knowledge.Application.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Pgvector.Dapper;

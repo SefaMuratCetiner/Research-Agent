@@ -1,7 +1,8 @@
 using System.Text;
-using AgentExecution.Application.Steps;
-using ResearchAgent.Ai;
-using ResearchAgent.Contracts;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Ai.Abstractions.TextGeneration;
+using ResearchAgent.Contracts.Runs;
+using ResearchAgent.Contracts.Steps;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application.Roles;

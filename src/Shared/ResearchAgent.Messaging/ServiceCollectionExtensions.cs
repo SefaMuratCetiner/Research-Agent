@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using ResearchAgent.Application.Abstractions;
-using ResearchAgent.Contracts;
+using ResearchAgent.Application.Abstractions.MessageHandling;
+using ResearchAgent.Contracts.Shared;
 
 namespace ResearchAgent.Messaging;
 

@@ -1,11 +1,11 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Dapper;
-using Knowledge.Application;
+using Knowledge.Application.Shared;
 using Npgsql;
 using Pgvector;
-using ResearchAgent.Contracts;
-using ResearchAgent.Contracts.Http;
+using ResearchAgent.Contracts.Knowledge;
+using ResearchAgent.Contracts.Runs;
 using ResearchAgent.Persistence;
 
 namespace Knowledge.Adapters;

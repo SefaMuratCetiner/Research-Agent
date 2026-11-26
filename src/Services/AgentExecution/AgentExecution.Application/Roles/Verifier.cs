@@ -1,5 +1,5 @@
-using AgentExecution.Application.Steps;
-using ResearchAgent.Contracts;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Contracts.Steps;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application.Roles;
@@ -25,7 +25,7 @@ public sealed class Verifier(ISourceGateway sources, Judge judge, AgentExecution
     public async Task<Result<StepOutputV1>> ExecuteAsync(ExecuteVerifierV1 command, CancellationToken cancellationToken)
     {
         var findings = command.Findings.DistinctBy(f => f.FindingId).ToList();
-        var matches = await Steps.Parallel.MapAsync(findings, options.MaxParallelism,
+        var matches = await BoundedParallel.MapAsync(findings, options.MaxParallelism,
             (f, ct) => sources.MatchQuoteAsync(f.SnapshotId, f.Quote, f.StartOffset, f.EndOffset, ct), cancellationToken);
 
         var outage = matches.FirstOrDefault(m => m.IsFailure && m.Error.Type == ErrorType.Unexpected);

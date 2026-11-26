@@ -5,6 +5,7 @@ using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 using Sources.Adapters;
 using Sources.Application;
+using Sources.Application.Shared;
 using Sources.EntryPoints;
 
 namespace Sources.Host;
@@ -50,7 +51,8 @@ public static class SourcesHost
             messaging.ServiceName = ServiceName;
         });
         services.AddSourcesAdapters(tavily, fetch);
-        services.AddSourcesFeatures();
+        services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
+        services.AddSourcesEntryPoints();
         services.AddProblemDetailsDefaults();
         return builder;
     }

@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ResearchAgent.Contracts;
+using ResearchAgent.Contracts.Shared;
 
 namespace ResearchAgent.Persistence;
 

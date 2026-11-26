@@ -1,6 +1,6 @@
 using Dapper;
 using Npgsql;
-using ResearchAgent.Ai;
+using ResearchAgent.Ai.Abstractions.ModelCalls;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Adapters;

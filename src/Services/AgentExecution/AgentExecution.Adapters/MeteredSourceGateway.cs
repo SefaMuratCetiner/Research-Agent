@@ -1,9 +1,10 @@
 using System.Diagnostics;
 using System.Text.Json;
-using AgentExecution.Application;
-using ResearchAgent.Ai;
-using ResearchAgent.Contracts;
-using ResearchAgent.Contracts.Http;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Ai.Abstractions.Budget;
+using ResearchAgent.Ai.Abstractions.ModelCalls;
+using ResearchAgent.Ai.Abstractions.Usage;
+using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Adapters;

@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
-using Sources.Application;
-using Sources.Application.Text;
+using Sources.Application.CaptureSnapshot;
 
 namespace Sources.Adapters;
 

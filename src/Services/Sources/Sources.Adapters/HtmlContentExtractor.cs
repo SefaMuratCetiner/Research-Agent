@@ -2,7 +2,8 @@ using System.Text;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using ResearchAgent.SharedKernel;
-using Sources.Application;
+using Sources.Application.CaptureSnapshot;
+using Sources.Application.Shared;
 
 namespace Sources.Adapters;
 

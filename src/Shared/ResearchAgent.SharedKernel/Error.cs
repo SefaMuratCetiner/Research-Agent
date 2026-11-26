@@ -1,15 +1,5 @@
 namespace ResearchAgent.SharedKernel;
 
-/// <summary>Kinds of expected failure. Edges translate these to HTTP status codes or message acknowledgements.</summary>
-public enum ErrorType
-{
-    Validation,
-    NotFound,
-    Conflict,
-    Forbidden,
-    Unexpected,
-}
-
 /// <summary>An expected failure with a stable code such as <c>orchestration.run_not_found</c>.</summary>
 public sealed record Error(string Code, ErrorType Type, string Message)
 {

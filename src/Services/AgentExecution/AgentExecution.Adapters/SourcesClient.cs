@@ -1,8 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using AgentExecution.Application;
-using ResearchAgent.Contracts;
-using ResearchAgent.Contracts.Http;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Adapters;
@@ -58,31 +57,4 @@ public sealed class SourcesClient(HttpClient http) : ISourceGateway
     }
 
     private static string Trim(string text) => text.Length > 300 ? text[..300] : text;
-}
-
-/// <summary>HTTP client of the Knowledge service.</summary>
-public sealed class KnowledgeClient(HttpClient http) : IKnowledgeGateway
-{
-    public async Task<Result<IReadOnlyList<KnowledgeHit>>> SearchAsync(string query, int top, CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var response = await http.PostAsJsonAsync("/knowledge/search", new KnowledgeSearchRequest(query, top), cancellationToken);
-            if (!response.IsSuccessStatusCode)
-            {
-                return AgentErrors.KnowledgeUnavailable.WithMessage($"Knowledge answered {(int)response.StatusCode}.");
-            }
-
-            var body = await response.Content.ReadFromJsonAsync<KnowledgeSearchResponse>(cancellationToken);
-            return Result.Success<IReadOnlyList<KnowledgeHit>>(body?.Hits ?? []);
-        }
-        catch (HttpRequestException ex)
-        {
-            return AgentErrors.KnowledgeUnavailable.WithMessage(ex.Message);
-        }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return AgentErrors.KnowledgeUnavailable.WithMessage("The Knowledge service timed out.");
-        }
-    }
 }

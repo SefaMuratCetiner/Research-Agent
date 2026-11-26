@@ -1,6 +1,8 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
-using Sources.Application;
+using Sources.Application.CaptureSnapshot;
+using Sources.Application.SearchWeb;
+using Sources.Application.Shared;
 
 namespace Sources.Adapters;
 

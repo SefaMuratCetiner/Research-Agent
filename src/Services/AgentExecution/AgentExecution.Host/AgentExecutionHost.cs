@@ -1,10 +1,14 @@
 using AgentExecution.Adapters;
 using AgentExecution.Application;
-using AgentExecution.Application.Steps;
+using AgentExecution.Application.ExecuteStep;
+using AgentExecution.Application.Shared;
 using AgentExecution.EntryPoints;
-using Microsoft.Extensions.Http.Resilience;
 using Npgsql;
 using ResearchAgent.Ai;
+using ResearchAgent.Ai.Abstractions.Budget;
+using ResearchAgent.Ai.Abstractions.ModelCalls;
+using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
@@ -68,6 +72,7 @@ public static class AgentExecutionHost
             services.AddScoped(service, implementation);
         }
 
+        services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
         services.AddAgentExecutionEntryPoints();
         return builder;
     }

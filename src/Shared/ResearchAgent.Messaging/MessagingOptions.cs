@@ -29,4 +29,13 @@ public sealed class MessagingOptions
 
     [Range(50, 60_000)]
     public int OutboxPollMilliseconds { get; set; } = 500;
+
+    /// <summary>
+    /// How long one publish may wait, including the broker's confirmation. A publish that times out leaves its outbox
+    /// row unpublished, so the relay sends it again on the next poll.
+    /// </summary>
+    [Range(1, 300)]
+    public int PublishTimeoutSeconds { get; set; } = 10;
+
+    public TimeSpan PublishTimeout => TimeSpan.FromSeconds(PublishTimeoutSeconds);
 }

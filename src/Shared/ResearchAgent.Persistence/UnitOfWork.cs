@@ -2,23 +2,12 @@ using System.Data;
 using System.Diagnostics;
 using Dapper;
 using Npgsql;
-using ResearchAgent.Application.Abstractions;
-using ResearchAgent.Contracts;
+using ResearchAgent.Application.Abstractions.Correlation;
+using ResearchAgent.Application.Abstractions.Transactions;
+using ResearchAgent.Contracts.Shared;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Persistence;
-
-/// <summary>Gives repositories the connection and transaction of the current unit of work.</summary>
-public interface IDbSession
-{
-    Task<(NpgsqlConnection Connection, NpgsqlTransaction Transaction)> GetAsync(CancellationToken cancellationToken);
-}
-
-/// <summary>Set by the message consumer so the inbox row is written in the same transaction as the handler's work.</summary>
-public interface IInboxRecorder
-{
-    void RecordProcessed(Guid messageId, string consumer);
-}
 
 /// <summary>
 /// Scoped per HTTP request or message. Opens its transaction lazily, writes queued outbox rows and the inbox row on

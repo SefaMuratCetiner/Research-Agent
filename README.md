@@ -106,18 +106,27 @@ before the first real run**, and the Tavily credit price (`SearchCostUsd`, 0.008
 
 ## Code conventions
 
-- **Requests.** A use case is an `ICommand`, `ICommand<T>` or `IQuery<T>` with an `ICommandHandler` or `IQueryHandler`.
-  Handlers, validators and domain event handlers are found by scanning the application assembly. Behaviours, outer
-  to inner: telemetry span, logging of expected failures, validation, transaction (commands only).
+- **Layout.** Code is grouped by feature (`StartResearchRun/`, `CaptureSnapshot/`), with `Shared/` for what several
+  features use. Folders are never technical (`Abstractions`, `Features`, `Http`, `Jobs`, `Helpers` and the like are
+  rejected by `SourceLayoutTests`). A project with more than 15 files keeps only its registration entry point
+  (`ApplicationModule`, `*Host`, `Program`) at the root. One top-level type per file, named after it; generic siblings
+  share a file. Namespaces follow folders. Unused usings fail the build.
+- **Requests.** A use case is an `ICommand`, `ICommand<T>` or `IQuery<T>` with an `ICommandHandler` or `IQueryHandler`,
+  sent through `ISender` in every service except the Telemetry ingest (a plain OTLP receiver).
+  `AddUseCases(assembly, options)` scans handlers, validators and domain event handlers. Behaviours, outer to inner:
+  telemetry span, logging of expected failures (through the `IUseCaseLog` port), validation, transaction (commands only).
 - **Domain events.** `RunProgression` publishes a run's events through `IPublisher` before it saves the run, so every
   `IDomainEventHandler<T>` (progress events, the completion message in the outbox) commits in the same transaction.
 - **Errors.** Each module has one `IErrorCatalog` (`OrchestrationErrors`, `AgentErrors`, `AiErrors`, `SourcesErrors`,
-  `KnowledgeErrors`). Hosts register theirs and validate them at startup. Unexpected exceptions reach
+  `KnowledgeErrors`, `ProvenanceErrors`). Hosts register theirs and validate them at startup. Unexpected exceptions reach
   `GlobalExceptionHandler`, which logs them and answers 500 problem details with a trace id and no internals.
 - **Endpoints.** One `IEndpoint` class per route (or a few related ones), placed in a group with `IEndpoint<TGroup>`.
   `AddEndpoints(assembly)` registers them and `MapEndpoints()` maps them.
 - **Correlation.** `X-Correlation-Id` is read or created per HTTP request and echoed back; consumers take it from the
   message. `ICorrelationContext` carries it, and the outbox stamps it on every message that has no explicit one.
+- **Timeouts.** Every SQL command times out after 30 s and every connection open after 10 s (set on the data source).
+  Every RabbitMQ publish waits at most `Messaging:PublishTimeoutSeconds` (10 s) for its broker confirmation.
+- **Decisions.** Architecture decision records live in [docs/adr](docs/adr/README.md).
 
 ## Tests
 
@@ -128,13 +137,17 @@ dotnet test --solution ResearchAgentV4.slnx
 - Unit tests: the run state machine and budget rules, the AI pipeline (cache, budget, clamping, cross-provider routing),
   every agent role with scripted models, quote matching, SSRF address rules, the safe fetcher against a loopback server,
   robots.txt, HTML extraction, OTLP parsing.
-- Architecture tests: cores free of frameworks and vendors, rings depend inward, no service references another; no
+- Unit tests mirror the production tree: `FooTests.cs` sits at the path of `Foo.cs`, under a folder for its ring
+  (`tests/Sources.Tests/Application/CaptureSnapshot/AddressPolicyTests.cs`). The mediator and behaviours are tested
+  in `ResearchAgent.Application.Abstractions.Tests` with their own sample requests.
+- Architecture tests: cores free of frameworks, vendors and logging packages, rings depend inward, no service references another; no
   secrets in any committed `appsettings*.json`; every error code starts with its catalog's prefix and is unique; every
-  request is an `ICommand` or an `IQuery`, query handlers take no write port; endpoints are scannable.
+  request is an `ICommand` or an `IQuery`, query handlers take no write port; endpoints are scannable; the source layout
+  rules above.
 - Integration tests (`tests/ResearchAgent.IntegrationTests`): Orchestration, Agent Execution, Sources and Knowledge run in
   one process over real HTTP, Postgres and RabbitMQ, with fake models, search, pages and embeddings. They cover a full
   run with citation checks against stored snapshots, idempotency, SSE replay, reuse of earlier findings, and a worker
-  killed mid-step that resumes and replays its stored calls. They need Postgres 16+ with pgvector and RabbitMQ on
+  killed mid-step that resumes and replays its stored calls. Each test counts only the model calls of its own runs. They need Postgres 16+ with pgvector and RabbitMQ on
   localhost (`RA_IT_POSTGRES`, `RA_IT_RABBITMQ` override the connection strings) and create and drop their own
   databases and RabbitMQ virtual host.
 

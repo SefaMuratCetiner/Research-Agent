@@ -1,12 +1,10 @@
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 using Orchestration.Adapters;
 using Orchestration.Application;
-using Orchestration.Domain;
+using Orchestration.Application.Shared;
+using Orchestration.Domain.Shared;
 using Orchestration.EntryPoints;
-using Orchestration.EntryPoints.Http;
-using Orchestration.EntryPoints.Jobs;
-using ResearchAgent.Application.Abstractions;
+using Orchestration.EntryPoints.RecoverExpiredLeases;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
@@ -60,17 +58,10 @@ public static class OrchestrationHost
             messaging.ServiceName = ServiceName;
         });
 
-        services.AddScoped<Sender>();
-        services.AddScoped<ISender>(sp => sp.GetRequiredService<Sender>());
-        services.AddScoped<IPublisher>(sp => sp.GetRequiredService<Sender>());
-        foreach (var (service, implementation) in ApplicationModule.Handlers())
+        services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
+        foreach (var (service, implementation) in ApplicationModule.ScopedServices())
         {
             services.AddScoped(service, implementation);
-        }
-
-        foreach (var behavior in ApplicationModule.OpenBehaviors())
-        {
-            services.AddScoped(typeof(IPipelineBehavior<,>), behavior);
         }
 
         services.AddOrchestrationAdapters();
@@ -79,7 +70,6 @@ public static class OrchestrationHost
         services.AddProblemDetailsDefaults();
         services.AddOpenApi();
         services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"]);
-        services.AddOpenTelemetry().WithTracing(t => t.AddSource("Orchestration"));
         return builder;
     }
 
@@ -91,22 +81,5 @@ public static class OrchestrationHost
         app.MapDefaultEndpoints();
         app.MapEndpoints();
         return app;
-    }
-}
-
-internal sealed class PostgresHealthCheck(NpgsqlDataSource dataSource) : IHealthCheck
-{
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            await using var command = dataSource.CreateCommand("SELECT 1");
-            await command.ExecuteScalarAsync(cancellationToken);
-            return HealthCheckResult.Healthy();
-        }
-        catch (NpgsqlException ex)
-        {
-            return HealthCheckResult.Unhealthy("Postgres is unreachable.", ex);
-        }
     }
 }

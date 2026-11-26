@@ -7,50 +7,11 @@ using Microsoft.Extensions.Logging;
 using Npgsql;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using ResearchAgent.Application.Abstractions;
-using ResearchAgent.Contracts;
+using ResearchAgent.Application.Abstractions.Correlation;
+using ResearchAgent.Application.Abstractions.MessageHandling;
 using ResearchAgent.Persistence;
-using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Messaging;
-
-/// <summary>The message types this service consumes and how to dispatch each one.</summary>
-public sealed class ConsumerRegistry
-{
-    private readonly Dictionary<string, Func<IServiceProvider, IIntegrationMessage, MessageContext, CancellationToken, Task<Result>>> _handlers =
-        new(StringComparer.Ordinal);
-
-    public IReadOnlyCollection<string> RoutingKeys => _handlers.Keys;
-
-    public void Register<TMessage>()
-        where TMessage : IIntegrationMessage =>
-        _handlers[typeof(TMessage).Name] = (sp, message, context, ct) =>
-            sp.GetRequiredService<IMessageHandler<TMessage>>().HandleAsync((TMessage)message, context, ct);
-
-    public bool TryGet(string type, out Func<IServiceProvider, IIntegrationMessage, MessageContext, CancellationToken, Task<Result>> handler) =>
-        _handlers.TryGetValue(type, out handler!);
-}
-
-/// <summary>What the consumer does with a delivery after the handler ran.</summary>
-public enum DeliveryOutcome
-{
-    Acknowledge,
-    Retry,
-    DeadLetter,
-}
-
-public static class DeliveryPolicy
-{
-    /// <summary>Maps an expected failure to acknowledge, retry or dead-letter.</summary>
-    public static DeliveryOutcome For(Result result) => result.IsSuccess
-        ? DeliveryOutcome.Acknowledge
-        : result.Error.Type switch
-        {
-            ErrorType.NotFound or ErrorType.Conflict or ErrorType.Forbidden => DeliveryOutcome.Acknowledge,
-            ErrorType.Validation => DeliveryOutcome.DeadLetter,
-            _ => DeliveryOutcome.Retry,
-        };
-}
 
 /// <summary>
 /// Consumes this service's queue. Each delivery runs in its own DI scope and unit of work; the inbox row is written in
@@ -197,7 +158,9 @@ public sealed partial class MessageConsumer(
                     ["x-failure-reason"] = reason,
                 },
             };
-            await channel.BasicPublishAsync(string.Empty, target, mandatory: false, properties, delivery.Body, stoppingToken);
+            using var publishTimeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+            publishTimeout.CancelAfter(options.PublishTimeout);
+            await channel.BasicPublishAsync(string.Empty, target, mandatory: false, properties, delivery.Body, publishTimeout.Token);
             if (outcome == DeliveryOutcome.DeadLetter)
             {
                 LogDeadLettered(logger, type, reason ?? "unknown");

@@ -1,9 +1,10 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
-using ResearchAgent.Contracts.Http;
+using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
-using Sources.Application;
+using Sources.Application.SearchWeb;
+using Sources.Application.Shared;
 
 namespace Sources.Adapters;
 

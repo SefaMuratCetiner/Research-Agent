@@ -1,8 +1,10 @@
 using Knowledge.Adapters;
 using Knowledge.Application;
+using Knowledge.Application.Shared;
 using Knowledge.EntryPoints;
 using Npgsql;
 using ResearchAgent.Ai;
+using ResearchAgent.Ai.Shared;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
@@ -49,6 +51,7 @@ public static class KnowledgeHost
         });
         services.AddAiEmbeddings(configuration);
         services.AddKnowledgeAdapters();
+        services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
         services.AddKnowledgeEntryPoints();
         services.AddProblemDetailsDefaults();
         return builder;

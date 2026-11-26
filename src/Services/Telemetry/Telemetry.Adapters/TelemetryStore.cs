@@ -1,4 +1,3 @@
-using System.Reflection;
 using Dapper;
 using Npgsql;
 using Telemetry.Application;
@@ -39,9 +38,4 @@ public sealed class TelemetryStore(NpgsqlDataSource dataSource) : ITelemetryStor
 
         await transaction.CommitAsync(cancellationToken);
     }
-}
-
-public static class AdaptersModule
-{
-    public static Assembly MigrationsAssembly => typeof(AdaptersModule).Assembly;
 }

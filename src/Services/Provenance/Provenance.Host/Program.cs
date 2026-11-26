@@ -1,8 +1,11 @@
 using Npgsql;
 using Provenance.Adapters;
+using Provenance.Application;
+using Provenance.Application.Shared;
 using Provenance.EntryPoints;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
+using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 
 const string serviceName = "provenance";
@@ -11,6 +14,15 @@ const string databaseName = "provenance-db";
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 var configuration = builder.Configuration;
+
+// Expected failures: each code carries its catalog's prefix and is unique in this host.
+IErrorCatalog[] errorCatalogs = [new ProvenanceErrors()];
+ErrorCatalog.EnsureValid(errorCatalogs);
+foreach (var catalog in errorCatalogs)
+{
+    builder.Services.AddSingleton(catalog);
+}
+
 builder.Services.AddPostgresPersistence(configuration.GetConnectionString(databaseName)
     ?? throw new InvalidOperationException($"Connection string '{databaseName}' is missing."));
 builder.Services.AddRabbitMessaging(messaging =>
@@ -20,6 +32,7 @@ builder.Services.AddRabbitMessaging(messaging =>
     messaging.ServiceName = serviceName;
 });
 builder.Services.AddProvenanceAdapters();
+builder.Services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
 builder.Services.AddProvenanceEntryPoints();
 builder.Services.AddProblemDetailsDefaults();
 

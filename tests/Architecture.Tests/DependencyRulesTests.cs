@@ -15,7 +15,7 @@ public sealed class DependencyRulesTests
     private static readonly string[] Infrastructure =
     [
         "Npgsql", "Dapper", "RabbitMQ", "Microsoft.AspNetCore", "Microsoft.Extensions.DependencyInjection", "Microsoft.Extensions.Options",
-        "Microsoft.Extensions.Hosting", "Microsoft.Extensions.Configuration", "Anthropic", "OpenAI", "AngleSharp", "Pgvector", "OpenTelemetry",
+        "Microsoft.Extensions.Hosting", "Microsoft.Extensions.Configuration", "Microsoft.Extensions.Logging", "Anthropic", "OpenAI", "AngleSharp", "Pgvector", "OpenTelemetry",
         "ResearchAgent.Persistence", "ResearchAgent.Messaging", "ResearchAgent.Web",
     ];
 
@@ -34,7 +34,7 @@ public sealed class DependencyRulesTests
         var result = Types.InAssembly(loaded).ShouldNot().HaveDependencyOnAny(Infrastructure.Where(n => n != assembly).ToArray()).GetResult();
         Assert.True(result.IsSuccessful, Describe(result));
 
-        // The AI adapter shares the ResearchAgent.Ai namespace with its ports, so check the assembly reference instead.
+        // ResearchAgent.Ai is a prefix of the ports' namespace (ResearchAgent.Ai.Abstractions), so check the assembly reference.
         var references = loaded.GetReferencedAssemblies().Select(r => r.Name).ToList();
         Assert.DoesNotContain("ResearchAgent.Ai", references);
         Assert.DoesNotContain(references, r => r is not null && (r.EndsWith(".Adapters", StringComparison.Ordinal) || r.EndsWith(".Host", StringComparison.Ordinal)));

@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using ResearchAgent.Contracts;
-using ResearchAgent.Contracts.Http;
+using ResearchAgent.Contracts.Runs;
+using ResearchAgent.Contracts.Sources;
+using ResearchAgent.Contracts.Steps;
 
 namespace ResearchAgent.IntegrationTests;
 
@@ -156,21 +157,19 @@ public sealed class ResearchRunTests(SystemFixture system)
     [Fact]
     public async Task A_worker_that_dies_mid_step_is_resumed_and_replays_calls_it_already_paid_for()
     {
-        // The model fake is shared by the whole collection, so count from here: earlier runs already made summary calls.
-        var summariesBefore = system.Models.Count("summary");
         system.Models.HoldKind = "summary";
         var runId = await StartAsync("Is Widget 10 faster than Widget 9?");
-        await WaitUntilAsync(() => Task.FromResult(system.Models.Count("summary") > summariesBefore), "the report check to reach the summary", 60);
+        await WaitUntilAsync(() => Task.FromResult(system.Models.Count(runId, "summary") > 0), "the report check to reach the summary", 60);
 
-        var plans = system.Models.Count("plan");
-        var checks = system.Models.Count("check");
+        var plans = system.Models.Count(runId, "plan");
+        var checks = system.Models.Count(runId, "check");
         await system.KillAgentAsync();
         system.Models.HoldKind = null;
         await system.StartAgentAsync();
 
         var status = await WaitForEndAsync(runId);
         Assert.Equal("completed", status.GetProperty("status").GetString());
-        Assert.Equal(plans, system.Models.Count("plan"));    // Finished steps are not redone.
-        Assert.Equal(checks, system.Models.Count("check"));  // The sentence check was stored, so the resumed step replayed it.
+        Assert.Equal(plans, system.Models.Count(runId, "plan"));    // Finished steps are not redone.
+        Assert.Equal(checks, system.Models.Count(runId, "check"));  // The sentence check was stored, so the resumed step replayed it.
     }
 }

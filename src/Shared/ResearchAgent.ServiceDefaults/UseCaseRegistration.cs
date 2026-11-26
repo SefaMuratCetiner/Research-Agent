@@ -1,0 +1,38 @@
+using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using ResearchAgent.Application.Abstractions.Correlation;
+using ResearchAgent.Application.Abstractions.Mediator;
+using ResearchAgent.Application.Abstractions.Pipeline;
+
+namespace Microsoft.Extensions.Hosting;
+
+public static class UseCaseRegistration
+{
+    /// <summary>
+    /// Registers the mediator, the four pipeline behaviours and every handler, validator and domain event handler
+    /// found in the application assembly, and traces the service's use-case spans.
+    /// </summary>
+    public static IServiceCollection AddUseCases(this IServiceCollection services, Assembly applicationAssembly, UseCaseOptions options)
+    {
+        services.AddSingleton(options);
+        services.TryAddSingleton<IUseCaseLog, UseCaseLog>();
+        services.TryAddScoped<CorrelationContext>();
+        services.TryAddScoped<ICorrelationContext>(sp => sp.GetRequiredService<CorrelationContext>());
+        services.AddScoped<Sender>();
+        services.AddScoped<ISender>(sp => sp.GetRequiredService<Sender>());
+        services.AddScoped<IPublisher>(sp => sp.GetRequiredService<Sender>());
+        foreach (var (service, implementation) in UseCaseScanner.Scan(applicationAssembly))
+        {
+            services.AddScoped(service, implementation);
+        }
+
+        foreach (var behavior in UseCaseScanner.OpenBehaviors)
+        {
+            services.AddScoped(typeof(IPipelineBehavior<,>), behavior);
+        }
+
+        services.AddOpenTelemetry().WithTracing(t => t.AddSource(options.ActivitySource.Name));
+        return services;
+    }
+}

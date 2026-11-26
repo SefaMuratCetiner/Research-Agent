@@ -22,7 +22,9 @@ public sealed class DeadLetterReplayer(RabbitConnection rabbit)
             var headers = new Dictionary<string, object?>(result.BasicProperties.Headers ?? new Dictionary<string, object?>());
             headers.Remove("x-attempt");
             var properties = new BasicProperties(result.BasicProperties) { Headers = headers };
-            await channel.BasicPublishAsync(string.Empty, MessageConsumer.QueueName(options), mandatory: false, properties, result.Body, cancellationToken);
+            using var publishTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            publishTimeout.CancelAfter(options.PublishTimeout);
+            await channel.BasicPublishAsync(string.Empty, MessageConsumer.QueueName(options), mandatory: false, properties, result.Body, publishTimeout.Token);
             await channel.BasicAckAsync(result.DeliveryTag, false, cancellationToken);
             replayed++;
         }

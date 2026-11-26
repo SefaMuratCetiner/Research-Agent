@@ -1,7 +1,9 @@
-using AgentExecution.Application.Steps;
-using ResearchAgent.Ai;
-using ResearchAgent.Contracts;
-using ResearchAgent.Contracts.Http;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.TextGeneration;
+using ResearchAgent.Contracts.Runs;
+using ResearchAgent.Contracts.Sources;
+using ResearchAgent.Contracts.Steps;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application.Roles;
@@ -42,7 +44,7 @@ public sealed class SubResearcher(ITextGenerator models, ISourceGateway sources,
             queries.Add(command.SubQuestion);
         }
 
-        var searches = await Steps.Parallel.MapAsync(queries, options.MaxParallelism, (query, ct) =>
+        var searches = await BoundedParallel.MapAsync(queries, options.MaxParallelism, (query, ct) =>
             sources.SearchAsync(CallKeys.For(command.RunId, command.StepId, "search", query), query, options.MaxResultsPerQuery, command.RunId, ct),
             cancellationToken);
 
@@ -65,7 +67,7 @@ public sealed class SubResearcher(ITextGenerator models, ISourceGateway sources,
             return failed is not null ? failed.Error : new StepOutputV1(Findings: []);
         }
 
-        var snapshots = await Steps.Parallel.MapAsync(candidates, options.MaxParallelism,
+        var snapshots = await BoundedParallel.MapAsync(candidates, options.MaxParallelism,
             (candidate, ct) => sources.CaptureAsync(candidate.Url, command.RunId, ct), cancellationToken);
         var captured = snapshots.Where(s => s.IsSuccess && s.Value.Text.Length > 0).Select(s => s.Value).ToList();
         if (captured.Count == 0)
@@ -73,7 +75,7 @@ public sealed class SubResearcher(ITextGenerator models, ISourceGateway sources,
             return AgentErrors.NoSources;
         }
 
-        var perSource = await Steps.Parallel.MapAsync(captured, options.MaxParallelism,
+        var perSource = await BoundedParallel.MapAsync(captured, options.MaxParallelism,
             (snapshot, ct) => ExtractAsync(command, snapshot, ct), cancellationToken);
 
         // Partial results are useful: one page over budget or refused does not discard the others.

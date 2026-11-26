@@ -56,6 +56,7 @@
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
     <Project Path="tests/Orchestration.Tests/Orchestration.Tests.csproj" />
     <Project Path="tests/ResearchAgent.Ai.Tests/ResearchAgent.Ai.Tests.csproj" />
+    <Project Path="tests/ResearchAgent.Application.Abstractions.Tests/ResearchAgent.Application.Abstractions.Tests.csproj" />
     <Project Path="tests/ResearchAgent.IntegrationTests/ResearchAgent.IntegrationTests.csproj" />
     <Project Path="tests/Sources.Tests/Sources.Tests.csproj" />
     <Project Path="tests/Telemetry.Tests/Telemetry.Tests.csproj" />

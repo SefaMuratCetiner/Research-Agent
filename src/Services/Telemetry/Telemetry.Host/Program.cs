@@ -13,7 +13,13 @@ builder.AddDefaultHealthChecks();
 var connectionString = builder.Configuration.GetConnectionString(databaseName)
     ?? throw new InvalidOperationException($"Connection string '{databaseName}' is missing.");
 DapperSetup.Configure();
-builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+builder.Services.AddSingleton(_ =>
+{
+    var dataSource = new NpgsqlDataSourceBuilder(connectionString);
+    dataSource.ConnectionStringBuilder.CommandTimeout = ServiceCollectionExtensions.DefaultCommandTimeoutSeconds;
+    dataSource.ConnectionStringBuilder.Timeout = ServiceCollectionExtensions.DefaultConnectTimeoutSeconds;
+    return dataSource.Build();
+});
 builder.Services.AddSingleton<ITelemetryStore, TelemetryStore>();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 

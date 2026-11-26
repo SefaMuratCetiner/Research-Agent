@@ -1,9 +1,8 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Sockets;
 using ResearchAgent.SharedKernel;
-using Sources.Application;
-using Sources.Application.Text;
+using Sources.Application.CaptureSnapshot;
+using Sources.Application.Shared;
 
 namespace Sources.Adapters;
 

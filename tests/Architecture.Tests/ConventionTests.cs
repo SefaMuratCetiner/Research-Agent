@@ -1,7 +1,8 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using ResearchAgent.Application.Abstractions;
+using ResearchAgent.Application.Abstractions.Mediator;
+using ResearchAgent.Application.Abstractions.Transactions;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 
@@ -128,6 +129,21 @@ public sealed partial class ConventionTests
         Assert.Contains("AiErrors", names);
         Assert.Contains("SourcesErrors", names);
         Assert.Contains("KnowledgeErrors", names);
+        Assert.Contains("ProvenanceErrors", names);
+    }
+
+    [Fact]
+    public void The_startup_check_accepts_the_real_catalogs_and_rejects_a_foreign_prefix()
+    {
+        ErrorCatalog.EnsureValid(Catalogs());
+        Assert.Throws<InvalidOperationException>(() => ErrorCatalog.EnsureValid([new ForeignPrefixCatalog()]));
+    }
+
+    private sealed class ForeignPrefixCatalog : IErrorCatalog
+    {
+        public string Prefix => "orchestration";
+
+        public IReadOnlyCollection<Error> Errors { get; } = [Error.Validation("sources.wrong", "Wrong module.")];
     }
 
     [Fact]

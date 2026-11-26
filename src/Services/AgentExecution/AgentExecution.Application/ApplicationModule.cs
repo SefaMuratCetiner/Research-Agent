@@ -1,12 +1,18 @@
+using System.Diagnostics;
+using AgentExecution.Application.ExecuteStep;
 using AgentExecution.Application.Roles;
-using AgentExecution.Application.Steps;
-using ResearchAgent.Contracts;
+using AgentExecution.Application.Shared;
+using ResearchAgent.Application.Abstractions.Pipeline;
+using ResearchAgent.Contracts.Steps;
 
 namespace AgentExecution.Application;
 
-/// <summary>Scoped services of the application ring, as plain type pairs so the ring needs no DI package.</summary>
+/// <summary>Registration entry point of the application ring, as plain values so the ring needs no DI package.</summary>
 public static class ApplicationModule
 {
+    public static UseCaseOptions UseCases { get; } = new(new ActivitySource("AgentExecution"), AgentErrors.InvalidRequest);
+
+    /// <summary>Scoped services that are not use cases: the executor, the judge and each role, by command and untyped.</summary>
     public static IEnumerable<(Type Service, Type Implementation)> ScopedServices() =>
     [
         (typeof(StepExecutor), typeof(StepExecutor)),
@@ -16,5 +22,10 @@ public static class ApplicationModule
         (typeof(IAgentRole<ExecuteVerifierV1>), typeof(Verifier)),
         (typeof(IAgentRole<ExecuteSynthesizerV1>), typeof(Synthesizer)),
         (typeof(IAgentRole<ExecuteReportCheckV1>), typeof(ReportChecker)),
+        (typeof(IAgentRole), typeof(Planner)),
+        (typeof(IAgentRole), typeof(SubResearcher)),
+        (typeof(IAgentRole), typeof(Verifier)),
+        (typeof(IAgentRole), typeof(Synthesizer)),
+        (typeof(IAgentRole), typeof(ReportChecker)),
     ];
 }
