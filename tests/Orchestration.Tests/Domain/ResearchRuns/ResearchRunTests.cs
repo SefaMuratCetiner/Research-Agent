@@ -167,6 +167,10 @@ public sealed class ResearchRunTests
 
         Assert.Equal(RunStatus.Failed, run.Status);
         Assert.Equal(OrchestrationErrors.LeaseExpired.Code, run.FailureCode);
+
+        // A lost attempt may still be spending, so its whole reservation is charged, never freed; and a redispatch
+        // reserved nothing extra (all attempts share the one step budget).
+        Assert.Equal(planner.Reserved, run.Charged);
     }
 
     [Fact]

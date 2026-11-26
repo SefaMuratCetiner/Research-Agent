@@ -19,16 +19,20 @@ public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession sessi
         FROM ledger_entries
         """;
 
-    public async Task AppendAsync(Guid messageId, Guid? runId, IIntegrationMessage message, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task AppendAsync(Guid messageId, Guid? runId, IIntegrationMessage message, LedgerAudit audit, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var (connection, transaction) = await session.GetAsync(cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition(
             """
-            INSERT INTO ledger_entries (message_id, run_id, type, payload, recorded_at)
-            VALUES (@MessageId, @RunId, @Type, @Payload::jsonb, @Now)
+            INSERT INTO ledger_entries (message_id, run_id, type, payload, recorded_at, trace_id, correlation_id, actor, outcome)
+            VALUES (@MessageId, @RunId, @Type, @Payload::jsonb, @Now, @TraceId, @CorrelationId, @Actor, @Outcome)
             ON CONFLICT (message_id) DO NOTHING
             """,
-            new { MessageId = messageId, RunId = runId, Type = MessageSerializer.TypeName(message), Payload = MessageSerializer.Serialize(message), Now = now },
+            new
+            {
+                MessageId = messageId, RunId = runId, Type = MessageSerializer.TypeName(message), Payload = MessageSerializer.Serialize(message), Now = now,
+                audit.TraceId, audit.CorrelationId, audit.Actor, audit.Outcome,
+            },
             transaction, cancellationToken: cancellationToken));
     }
 
@@ -37,10 +41,12 @@ public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession sessi
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var rows = await connection.QueryAsync<EntryRow>(new CommandDefinition(
             """
-            SELECT sequence AS Sequence, message_id AS MessageId, run_id AS RunId, type AS Type, payload::text AS PayloadJson, recorded_at AS RecordedAt
+            SELECT sequence AS Sequence, message_id AS MessageId, run_id AS RunId, type AS Type, payload::text AS PayloadJson, recorded_at AS RecordedAt,
+                   trace_id AS TraceId, correlation_id AS CorrelationId, actor AS Actor, outcome AS Outcome
             FROM ledger_entries WHERE run_id = @RunId ORDER BY sequence
             """, new { RunId = runId }, cancellationToken: cancellationToken));
-        return rows.Select(r => new LedgerEntry(r.Sequence, r.MessageId, r.RunId, r.Type, r.PayloadJson, r.RecordedAt)).ToList();
+        return rows.Select(r => new LedgerEntry(r.Sequence, r.MessageId, r.RunId, r.Type, r.PayloadJson, r.RecordedAt,
+            r.TraceId, r.CorrelationId, r.Actor, r.Outcome)).ToList();
     }
 
     public async Task<RunCosts> CostsAsync(Guid runId, CancellationToken cancellationToken)
@@ -65,6 +71,10 @@ public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession sessi
 
     private sealed class EntryRow
     {
+        public string? TraceId { get; init; }
+        public Guid? CorrelationId { get; init; }
+        public string? Actor { get; init; }
+        public string? Outcome { get; init; }
         public long Sequence { get; init; }
         public Guid MessageId { get; init; }
         public Guid? RunId { get; init; }

@@ -36,7 +36,7 @@ public sealed class MeteredSourceGateway(
         }
 
         var price = Money.FromUsd(options.SearchCostUsd);
-        var reservation = meter.TryReserve(price);
+        var reservation = await meter.TryReserveAsync(price, cancellationToken);
         if (reservation.IsFailure)
         {
             return reservation.Error;
@@ -46,13 +46,13 @@ public sealed class MeteredSourceGateway(
         var result = await inner.SearchAsync(callKey, query, maxResults, runId, cancellationToken);
         if (result.IsFailure)
         {
-            meter.Release(price);
+            await meter.ReleaseAsync(price, CancellationToken.None);
             return result;
         }
 
         var billed = Math.Max(result.Value.SearchesBilled, 1);
         var cost = price * billed;
-        meter.Commit(price, cost);
+        await meter.CommitAsync(price, cost, CancellationToken.None);
         usage.Record(new UsageRecord(SearchPurpose, SearchProvider, SearchPurpose, 0, 0, billed, cost, CacheHit: false));
         await store.SaveAsync(new StoredModelCall(callKey, SearchPurpose, SearchProvider, SearchPurpose,
             JsonSerializer.Serialize(result.Value, Json), 0, 0, cost, stopwatch.ElapsedMilliseconds, clock.UtcNow), cancellationToken);

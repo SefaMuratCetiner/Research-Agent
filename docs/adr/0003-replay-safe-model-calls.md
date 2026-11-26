@@ -18,3 +18,14 @@ Every model call has a key built from run, step, purpose and item (not the attem
 ## Consequences
 
 Resume is cheap and calls are debuggable. Agent Execution is no longer storage-free, but it still owns no workflow state; the cache needs a retention job.
+
+## Review (2026-11-27)
+
+- Correct: the call key leaves out the attempt, and the store inserts with `ON CONFLICT DO NOTHING`, so a retry or a resumed step reuses finished calls.
+- Gap, medium: the retention job named above was never built. `model_calls` grows forever.
+- Gap, high: two attempts of the same step that run at the same time both miss the cache for calls still in flight, and both pay. See ADR 16.
+
+## Fixes (2026-11-27)
+
+- Fixed: `model_calls` rows older than 30 days are deleted by the retention job (`RetentionJob`, rule in `AgentExecutionHost`).
+- Mitigated: attempts of one step now share one budget in `step_budgets`, so two attempts running at once can never spend past the step cap together, and the step is charged everything any attempt spent or still holds. A call in flight in both attempts can still be paid twice inside that cap.

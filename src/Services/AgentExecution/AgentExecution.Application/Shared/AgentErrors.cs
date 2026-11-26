@@ -19,5 +19,6 @@ public sealed class AgentErrors : IErrorCatalog
     public static readonly Error SourcesUnavailable = Error.Unexpected("agent.sources_unavailable", "The Sources service did not answer.");
     public static readonly Error KnowledgeUnavailable = Error.Unexpected("agent.knowledge_unavailable", "The Knowledge service did not answer.");
     public static readonly Error SnapshotNotFound = Error.NotFound("agent.snapshot_not_found", "The snapshot does not exist.");
+    public static readonly Error StepStopped = Error.Conflict("agent.step_stopped", "Another attempt already finished the step, or its run ended.");
     public static readonly Error CaptureFailed = Error.Unexpected("agent.capture_failed", "The page could not be captured.");
 }

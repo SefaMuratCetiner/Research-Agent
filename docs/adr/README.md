@@ -14,3 +14,17 @@ Copied from the architecture document (https://claude.ai/artifact/Ht55Gxz2cDEhCU
 - [10. Provenance is an audit sink, not an authority](0010-provenance-is-an-audit-sink.md)
 - [11. One use-case pipeline in every service](0011-one-use-case-pipeline-in-every-service.md)
 - [12. Feature folders and one type per file, checked by tests](0012-feature-folders-and-one-type-per-file.md)
+- [13. One database per service](0013-database-per-service.md)
+- [14. Versioned message contracts in one shared library](0014-versioned-message-contracts.md)
+- [15. An orchestrated saga (process manager) drives each run](0015-orchestration-based-saga.md)
+- [16. Step leases with timeout recovery](0016-step-leases-with-timeout-recovery.md)
+- [17. Transactional outbox for every published message](0017-transactional-outbox.md)
+- [18. Idempotent consumers through an inbox table](0018-idempotent-consumer-inbox.md)
+- [19. Competing consumers on one queue per service](0019-competing-consumers.md)
+- [20. Retries through delay queues, then a dead-letter queue](0020-retry-delay-queues-and-dead-letters.md)
+- [21. Service discovery and a resilience handler on every HTTP client](0021-service-discovery-and-http-resilience.md)
+- [22. Distributed tracing and a correlation id across HTTP and messages](0022-distributed-tracing-and-correlation.md)
+- [23. Log and trace aggregation through an OpenTelemetry Collector](0023-log-aggregation-through-a-collector.md)
+- [24. Liveness and readiness endpoints in every service](0024-health-check-endpoints.md)
+
+Records 13 to 24 name the microservice patterns in use. Each ends with a dated review of the code against the decision; ADR 3 and ADR 10 have one too.

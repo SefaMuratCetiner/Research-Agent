@@ -1,9 +1,11 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using ResearchAgent.Application.Abstractions.Callers;
 using ResearchAgent.Application.Abstractions.Correlation;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Application.Abstractions.Pipeline;
+using ResearchAgent.SharedKernel;
 
 namespace Microsoft.Extensions.Hosting;
 
@@ -19,6 +21,8 @@ public static class UseCaseRegistration
         services.TryAddSingleton<IUseCaseLog, UseCaseLog>();
         services.TryAddScoped<CorrelationContext>();
         services.TryAddScoped<ICorrelationContext>(sp => sp.GetRequiredService<CorrelationContext>());
+        services.TryAddScoped<CallerContext>();
+        services.TryAddScoped<ICurrentCaller>(sp => sp.GetRequiredService<CallerContext>());
         services.AddScoped<Sender>();
         services.AddScoped<ISender>(sp => sp.GetRequiredService<Sender>());
         services.AddScoped<IPublisher>(sp => sp.GetRequiredService<Sender>());

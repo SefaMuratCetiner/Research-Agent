@@ -4,5 +4,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\Sources.Application\Sources.Application.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using ResearchAgent.Application.Abstractions.MessageHandling;
 using ResearchAgent.Contracts.Shared;
 
@@ -19,6 +20,36 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<DeadLetterReplayer>();
         services.AddHostedService<OutboxRelay>();
         services.AddHostedService<MessageConsumer>();
+        services.AddRetention(_ => { });
+        services.AddHealthChecks().AddCheck<RabbitMqHealthCheck>(RabbitMqHealthCheck.Name, tags: ["ready"], timeout: TimeSpan.FromSeconds(2));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the retention job with the outbox and inbox rules. Call it again with more rules for a service's
+    /// own tables; the job and the default rules are added once.
+    /// </summary>
+    public static IServiceCollection AddRetention(this IServiceCollection services, Action<RetentionOptions> configure, params RetentionRule[] extra)
+    {
+        if (!services.Any(d => d.ServiceType == typeof(RetentionJob)))
+        {
+            services.AddOptions<RetentionOptions>().BindConfiguration(RetentionOptions.SectionName).Configure(configure)
+                .ValidateDataAnnotations().ValidateOnStart();
+            services.AddSingleton<RetentionJob>();
+            services.AddHostedService(sp => sp.GetRequiredService<RetentionJob>());
+            services.AddSingleton(sp => new RetentionRule(
+                "outbox", "published_at IS NOT NULL AND published_at < @Cutoff",
+                TimeSpan.FromDays(sp.GetRequiredService<IOptions<RetentionOptions>>().Value.OutboxDays)));
+            services.AddSingleton(sp => new RetentionRule(
+                "inbox", "processed_at < @Cutoff",
+                TimeSpan.FromDays(sp.GetRequiredService<IOptions<RetentionOptions>>().Value.InboxDays)));
+        }
+
+        foreach (var rule in extra)
+        {
+            services.AddSingleton(rule);
+        }
+
         return services;
     }
 

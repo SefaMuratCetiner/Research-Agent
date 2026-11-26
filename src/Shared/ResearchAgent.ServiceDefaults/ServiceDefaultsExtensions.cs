@@ -8,6 +8,7 @@ using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 namespace Microsoft.Extensions.Hosting;
@@ -18,8 +19,11 @@ namespace Microsoft.Extensions.Hosting;
 /// </summary>
 public static class ServiceDefaultsExtensions
 {
-    private const string HealthEndpointPath = "/health";
-    private const string AlivenessEndpointPath = "/alive";
+    /// <summary>Readiness: every check, including Postgres and RabbitMQ.</summary>
+    public const string ReadinessPath = "/health/ready";
+
+    /// <summary>Liveness: only the process itself.</summary>
+    public const string LivenessPath = "/health/live";
 
     /// <summary>OTLP/HTTP base address of the OpenTelemetry Collector, set by the AppHost.</summary>
     public const string CollectorEndpointKey = "TELEMETRY_COLLECTOR_ENDPOINT";
@@ -48,16 +52,22 @@ public static class ServiceDefaultsExtensions
         });
 
         builder.Services.AddOpenTelemetry()
+            .ConfigureResource(resource => resource.AddAttributes(new Dictionary<string, object>
+            {
+                ["service.version"] = typeof(ServiceDefaultsExtensions).Assembly.GetName().Version?.ToString() ?? "0.0.0",
+                ["deployment.environment.name"] = builder.Environment.EnvironmentName.ToLowerInvariant(),
+            }))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
-                .AddRuntimeInstrumentation())
+                .AddMeter("System.Runtime")
+                .AddMeter("Npgsql"))
             .WithTracing(tracing => tracing
+                .SetSampler(new ParentBasedSampler(new AlwaysOnSampler()))
                 .AddSource(builder.Environment.ApplicationName)
                 .AddSource("ResearchAgent.Messaging")
-                .AddAspNetCoreInstrumentation(o => o.Filter = context =>
-                    !context.Request.Path.StartsWithSegments(HealthEndpointPath)
-                    && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath))
+                .AddSource("Npgsql")
+                .AddAspNetCoreInstrumentation(o => o.Filter = context => !context.Request.Path.StartsWithSegments("/health"))
                 .AddHttpClientInstrumentation());
 
         var dashboard = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
@@ -95,6 +105,12 @@ public static class ServiceDefaultsExtensions
                 {
                     metrics.AddOtlpExporter();
                 }
+
+                metrics.AddOtlpExporter("collector", o =>
+                {
+                    o.Endpoint = new Uri(collectorUri, "v1/metrics");
+                    o.Protocol = OtlpExportProtocol.HttpProtobuf;
+                });
             })
             .WithLogging(logging =>
         {
@@ -120,11 +136,14 @@ public static class ServiceDefaultsExtensions
         return builder;
     }
 
-    /// <summary>Liveness at /alive (process only) and readiness at /health (all checks, including Postgres and RabbitMQ).</summary>
+    /// <summary>
+    /// Liveness at /health/live (process only) and readiness at /health/ready (all checks: the service's Postgres and
+    /// RabbitMQ, registered by the persistence and messaging packages). Both answer with the status only.
+    /// </summary>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        app.MapHealthChecks(HealthEndpointPath);
-        app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions { Predicate = r => r.Tags.Contains("live") });
+        app.MapHealthChecks(ReadinessPath);
+        app.MapHealthChecks(LivenessPath, new HealthCheckOptions { Predicate = r => r.Tags.Contains("live") });
         return app;
     }
 }

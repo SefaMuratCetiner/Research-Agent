@@ -11,4 +11,7 @@
     <ProjectReference Include="..\..\src\Services\Provenance\Provenance.Host\Provenance.Host.csproj" />
     <ProjectReference Include="..\..\src\Services\Telemetry\Telemetry.Host\Telemetry.Host.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="contracts.snapshot.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

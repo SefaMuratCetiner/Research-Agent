@@ -38,4 +38,12 @@ public sealed class MessagingOptions
     public int PublishTimeoutSeconds { get; set; } = 10;
 
     public TimeSpan PublishTimeout => TimeSpan.FromSeconds(PublishTimeoutSeconds);
+
+    /// <summary>Refusals of one outbox row (unroutable or nacked) before it is parked for a person to look at.</summary>
+    [Range(1, 100)]
+    public int MaxPublishAttempts { get; set; } = 20;
+
+    /// <summary>Longest wait between two tries of a refused row; the wait doubles from 2 s up to this.</summary>
+    [Range(1, 3600)]
+    public int MaxPublishBackoffSeconds { get; set; } = 300;
 }

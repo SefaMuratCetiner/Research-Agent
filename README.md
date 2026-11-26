@@ -83,6 +83,11 @@ curl -X POST http://localhost:<port>/research-runs/<runId>/cancel
 curl -X POST "http://localhost:<port>/admin/dead-letters/replay?max=100"
 ```
 
+Every service with a queue serves `POST /admin/dead-letters/replay` for its own dead-letter queue; the replay is
+recorded in Provenance with the caller. The gateway passes the caller in `X-Caller-Id` (at most 64 characters of
+letters, digits and `@._-`); it ends up on spans, outbox rows and ledger entries. Each service answers
+`/health/live` (process up) and `/health/ready` (Postgres and RabbitMQ reachable).
+
 Other APIs: Knowledge `GET /reports`, `GET /reports/{runId}`, `POST /knowledge/search`; Provenance
 `GET /provenance/runs/{runId}/timeline`, `GET /provenance/runs/{runId}/costs`, `GET /provenance/costs?from=&to=`.
 OpenAPI for Orchestration is at `/openapi/v1.json`.

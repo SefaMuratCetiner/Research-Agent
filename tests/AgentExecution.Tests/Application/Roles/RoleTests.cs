@@ -193,7 +193,7 @@ public sealed class RoleTests
         failing.Answers[Purposes.Plan] = _ => AiErrors.Refused;
         var outbox = new RecordingOutbox();
         var usage = new UsageCollector();
-        var executor = new StepExecutor(new StepScope(), usage, outbox, new FixedClock());
+        var executor = new StepExecutor(new StepScope(new InMemoryStepBudgetLedger()), usage, outbox, new FixedClock());
 
         var reported = await executor.ExecuteAsync(new ExecutePlannerV1(Run, Step, 1, "Q", 0.03m), new Planner(failing, new FakeKnowledge(), Options), lastDelivery: false, Ct);
         Assert.True(reported.IsSuccess);
@@ -201,32 +201,72 @@ public sealed class RoleTests
         Assert.Equal(AiErrors.Refused.Code, failed.ErrorCode);
 
         var down = new FakeSources { Down = true };
-        var retry = await new StepExecutor(new StepScope(), new UsageCollector(), new RecordingOutbox(), new FixedClock())
+        var retry = await new StepExecutor(new StepScope(new InMemoryStepBudgetLedger()), new UsageCollector(), new RecordingOutbox(), new FixedClock())
             .ExecuteAsync(new ExecuteVerifierV1(Run, Step, 1, [Data.Finding()], 0.05m), new Verifier(down, new Judge(failing, Options), Options), lastDelivery: false, Ct);
         Assert.Equal(ErrorType.Unexpected, retry.Error.Type);
 
         var lastOutbox = new RecordingOutbox();
-        var last = await new StepExecutor(new StepScope(), new UsageCollector(), lastOutbox, new FixedClock())
+        var last = await new StepExecutor(new StepScope(new InMemoryStepBudgetLedger()), new UsageCollector(), lastOutbox, new FixedClock())
             .ExecuteAsync(new ExecuteVerifierV1(Run, Step, 1, [Data.Finding()], 0.05m), new Verifier(down, new Judge(failing, Options), Options), lastDelivery: true, Ct);
         Assert.True(last.IsSuccess);
         Assert.IsType<AgentStepFailedV1>(Assert.Single(lastOutbox.Messages));
     }
 
     [Fact]
-    public async Task Executor_publishes_usage_per_call_and_the_step_total()
+    public async Task Executor_publishes_usage_per_call_and_the_step_total_across_attempts()
     {
         var models = new ScriptedModels();
         models.Answers[Purposes.Plan] = _ => new { subQuestions = new[] { new { subQuestion = "S", queries = new[] { "q" } } }, reuse = Array.Empty<string>() };
         var usage = new UsageCollector();
         usage.Record(new UsageRecord(Purposes.Plan, "anthropic", "m", 100, 50, 0, Money.FromUsd(0.004m), false));
         var outbox = new RecordingOutbox();
+        var ledger = new InMemoryStepBudgetLedger();
+        var step = Guid.NewGuid();
 
-        await new StepExecutor(new StepScope(), usage, outbox, new FixedClock())
-            .ExecuteAsync(new ExecutePlannerV1(Run, Step, 1, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
+        // An earlier attempt of the same step already spent 0.006; the step total covers every attempt.
+        await ledger.OpenAsync(Run, step, Money.FromUsd(0.03m), DateTimeOffset.UtcNow, Ct);
+        await ledger.CommitAsync(step, Money.Zero, Money.FromUsd(0.006m), Ct);
+
+        await new StepExecutor(new StepScope(ledger), usage, outbox, new FixedClock())
+            .ExecuteAsync(new ExecutePlannerV1(Run, step, 2, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
 
         Assert.Single(outbox.Messages.OfType<TokenUsageRecordedV1>());
         var completed = Assert.Single(outbox.Messages.OfType<AgentStepCompletedV1>());
-        Assert.Equal(0.004m, completed.Usage.CostUsd);
+        Assert.Equal(0.006m, completed.Usage.CostUsd);
         Assert.Equal(AgentRoles.Planner, completed.Role);
+    }
+
+    [Fact]
+    public async Task Only_the_first_attempt_to_finish_reports_the_step()
+    {
+        var models = new ScriptedModels();
+        models.Answers[Purposes.Plan] = _ => new { subQuestions = new[] { new { subQuestion = "S", queries = new[] { "q" } } }, reuse = Array.Empty<string>() };
+        var ledger = new InMemoryStepBudgetLedger();
+        var step = Guid.NewGuid();
+        var first = new RecordingOutbox();
+        var second = new RecordingOutbox();
+
+        await new StepExecutor(new StepScope(ledger), new UsageCollector(), first, new FixedClock())
+            .ExecuteAsync(new ExecutePlannerV1(Run, step, 2, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
+        var late = await new StepExecutor(new StepScope(ledger), new UsageCollector(), second, new FixedClock())
+            .ExecuteAsync(new ExecutePlannerV1(Run, step, 1, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
+
+        Assert.Single(first.Messages.OfType<AgentStepCompletedV1>());
+        Assert.True(late.IsSuccess);
+        Assert.Empty(second.Messages);
+    }
+
+    [Fact]
+    public async Task A_step_of_a_finished_run_does_nothing()
+    {
+        var ledger = new InMemoryStepBudgetLedger();
+        await ledger.MarkRunFinishedAsync(Run, DateTimeOffset.UtcNow, Ct);
+        var outbox = new RecordingOutbox();
+
+        var result = await new StepExecutor(new StepScope(ledger), new UsageCollector(), outbox, new FixedClock())
+            .ExecuteAsync(new ExecutePlannerV1(Run, Guid.NewGuid(), 1, "Q", 0.03m), new Planner(new ScriptedModels(), new FakeKnowledge(), Options), false, Ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Empty(outbox.Messages);
     }
 }

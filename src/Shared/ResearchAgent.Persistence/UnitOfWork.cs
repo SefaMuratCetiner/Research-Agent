@@ -13,7 +13,7 @@ namespace ResearchAgent.Persistence;
 /// Scoped per HTTP request or message. Opens its transaction lazily, writes queued outbox rows and the inbox row on
 /// commit, and commits once.
 /// </summary>
-public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock, ICorrelationContext correlation)
+public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock, ICorrelationContext correlation, ICurrentCaller caller)
     : IUnitOfWork, IOutbox, IDbSession, IInboxRecorder, IAsyncDisposable
 {
     private readonly List<(IIntegrationMessage Message, Guid? CorrelationId)> _pending = [];
@@ -87,8 +87,8 @@ public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock, ICorre
         {
             await connection.ExecuteAsync(new CommandDefinition(
                 """
-                INSERT INTO outbox (id, type, payload, occurred_at, trace_parent, correlation_id)
-                VALUES (@Id, @Type, @Payload::jsonb, @OccurredAt, @TraceParent, @CorrelationId)
+                INSERT INTO outbox (id, type, payload, occurred_at, trace_parent, correlation_id, actor)
+                VALUES (@Id, @Type, @Payload::jsonb, @OccurredAt, @TraceParent, @CorrelationId, @Actor)
                 """,
                 new
                 {
@@ -98,6 +98,7 @@ public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock, ICorre
                     OccurredAt = clock.UtcNow,
                     TraceParent = traceParent,
                     CorrelationId = correlationId,
+                    Actor = caller.CallerId,
                 },
                 transaction,
                 cancellationToken: cancellationToken));

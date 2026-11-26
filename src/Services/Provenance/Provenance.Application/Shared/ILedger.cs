@@ -6,7 +6,7 @@ namespace Provenance.Application.Shared;
 public interface ILedger
 {
     /// <summary>Appends inside the current unit of work. A message already recorded is ignored.</summary>
-    Task AppendAsync(Guid messageId, Guid? runId, IIntegrationMessage message, DateTimeOffset now, CancellationToken cancellationToken);
+    Task AppendAsync(Guid messageId, Guid? runId, IIntegrationMessage message, LedgerAudit audit, DateTimeOffset now, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<LedgerEntry>> TimelineAsync(Guid runId, CancellationToken cancellationToken);
     Task<RunCosts> CostsAsync(Guid runId, CancellationToken cancellationToken);

@@ -3,7 +3,7 @@ using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Ai.Abstractions.Budget;
 
-/// <summary>Thread-safe meter for one step. Parallel calls inside the step share it.</summary>
+/// <summary>Thread-safe, in-process meter for one step. Parallel calls inside the step share it.</summary>
 public sealed class StepBudgetMeter(Money cap) : IBudgetMeter
 {
     private readonly Lock _gate = new();
@@ -17,6 +17,22 @@ public sealed class StepBudgetMeter(Money cap) : IBudgetMeter
     public Money Reserved { get { lock (_gate) { return _reserved; } } }
 
     public Money Remaining { get { lock (_gate) { return Cap - _spent - _reserved; } } }
+
+    public Task<Result> TryReserveAsync(Money amount, CancellationToken cancellationToken) => Task.FromResult(TryReserve(amount));
+
+    public Task CommitAsync(Money reserved, Money actual, CancellationToken cancellationToken)
+    {
+        Commit(reserved, actual);
+        return Task.CompletedTask;
+    }
+
+    public Task ReleaseAsync(Money reserved, CancellationToken cancellationToken)
+    {
+        Release(reserved);
+        return Task.CompletedTask;
+    }
+
+    public Task<Money> RemainingAsync(CancellationToken cancellationToken) => Task.FromResult(Remaining);
 
     public Result TryReserve(Money amount)
     {

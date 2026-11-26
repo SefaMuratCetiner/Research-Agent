@@ -69,7 +69,6 @@ public static class OrchestrationHost
 
         services.AddProblemDetailsDefaults();
         services.AddOpenApi();
-        services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"]);
         return builder;
     }
 

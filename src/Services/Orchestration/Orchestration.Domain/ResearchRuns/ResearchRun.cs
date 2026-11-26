@@ -296,7 +296,9 @@ public sealed class ResearchRun : AggregateRoot<Guid>
 
     /// <summary>
     /// Finds open steps whose lease has passed. Each gets another attempt with a fresh lease and is returned for
-    /// re-dispatch; a step out of attempts fails with <see cref="OrchestrationErrors.LeaseExpired"/>.
+    /// re-dispatch; a step out of attempts fails with <see cref="OrchestrationErrors.LeaseExpired"/> and is charged its
+    /// full reservation. Every attempt of a step shares one budget in Agent Execution, so a redispatch reserves nothing
+    /// new: the step can never spend more than <see cref="RunStep.Reserved"/>, however many attempts run.
     /// </summary>
     public IReadOnlyList<RunStep> RenewExpiredLeases(DateTimeOffset now, RunPolicies policies)
     {
@@ -316,7 +318,9 @@ public sealed class ResearchRun : AggregateRoot<Guid>
             }
             else
             {
-                RecordStepFailure(step.Id, step.Attempt, OrchestrationErrors.LeaseExpired.Code, Money.Zero, now);
+                // An attempt may still be running and can spend up to the step's cap, so the whole reservation is
+                // charged rather than freed for later steps.
+                RecordStepFailure(step.Id, step.Attempt, OrchestrationErrors.LeaseExpired.Code, step.Reserved, now);
             }
         }
 

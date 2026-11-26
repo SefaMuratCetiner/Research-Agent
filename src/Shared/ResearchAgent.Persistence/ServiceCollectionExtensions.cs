@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using ResearchAgent.Application.Abstractions.Callers;
 using ResearchAgent.Application.Abstractions.Correlation;
 using ResearchAgent.Application.Abstractions.Transactions;
 using ResearchAgent.SharedKernel;
@@ -45,11 +46,14 @@ public static class ServiceCollectionExtensions
         });
         services.TryAddScoped<CorrelationContext>();
         services.TryAddScoped<ICorrelationContext>(sp => sp.GetRequiredService<CorrelationContext>());
+        services.TryAddScoped<CallerContext>();
+        services.TryAddScoped<ICurrentCaller>(sp => sp.GetRequiredService<CallerContext>());
         services.AddScoped<UnitOfWork>();
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IOutbox>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IDbSession>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IInboxRecorder>(sp => sp.GetRequiredService<UnitOfWork>());
+        services.AddHealthChecks().AddCheck<PostgresHealthCheck>(PostgresHealthCheck.Name, tags: ["ready"], timeout: TimeSpan.FromSeconds(2));
         return services;
     }
 }

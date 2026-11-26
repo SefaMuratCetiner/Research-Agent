@@ -1,4 +1,5 @@
 using ResearchAgent.Ai.Abstractions.Budget;
+using ResearchAgent.Ai.Abstractions.Shared;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Ai.Prices;
@@ -28,11 +29,17 @@ public sealed class BudgetingTextGenerator(
         }
 
         var estimate = prices.Estimate(route.Value.Model, request);
-        var reservation = meter.TryReserve(estimate);
+        var reservation = await meter.TryReserveAsync(estimate, cancellationToken);
         if (reservation.IsFailure)
         {
+            if (reservation.Error.Code != AiErrors.BudgetExceeded.Code)
+            {
+                return reservation.Error; // The meter stopped the step (it finished elsewhere, or the run ended).
+            }
+
             // Shrink the output allowance to what the step can still afford, unless that leaves too little to be useful.
-            var affordable = prices.AffordableOutputTokens(route.Value.Model, request, meter.Remaining);
+            var remaining = await meter.RemainingAsync(cancellationToken);
+            var affordable = prices.AffordableOutputTokens(route.Value.Model, request, remaining);
             if (affordable < Math.Max(MinimumOutputTokens, request.MaxOutputTokens / 4))
             {
                 return reservation.Error;
@@ -40,7 +47,7 @@ public sealed class BudgetingTextGenerator(
 
             request = request with { MaxOutputTokens = affordable };
             estimate = prices.Estimate(route.Value.Model, request);
-            reservation = meter.TryReserve(estimate);
+            reservation = await meter.TryReserveAsync(estimate, cancellationToken);
             if (reservation.IsFailure)
             {
                 return reservation.Error;
@@ -55,20 +62,20 @@ public sealed class BudgetingTextGenerator(
         catch
         {
             // The provider may have billed a failed call; charging the estimate keeps the cap safe.
-            meter.Commit(estimate, estimate);
+            await meter.CommitAsync(estimate, estimate, CancellationToken.None);
             throw;
         }
 
         if (result.IsFailure)
         {
             // A refused or truncated response was still billed. Charge the worst case so the cap stays honest.
-            meter.Commit(estimate, estimate);
+            await meter.CommitAsync(estimate, estimate, CancellationToken.None);
             usage.Record(new UsageRecord(request.Purpose, route.Value.Provider, route.Value.Model, 0, 0, 0, estimate, CacheHit: false));
             return result;
         }
 
         var value = result.Value;
-        meter.Commit(estimate, value.Cost);
+        await meter.CommitAsync(estimate, value.Cost, CancellationToken.None);
         usage.Record(new UsageRecord(request.Purpose, value.Provider, value.Model, value.InputTokens, value.OutputTokens, 0, value.Cost, CacheHit: false));
         return result;
     }

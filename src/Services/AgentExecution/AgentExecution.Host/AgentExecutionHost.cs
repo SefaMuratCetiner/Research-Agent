@@ -12,6 +12,7 @@ using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
+using ResearchAgent.Web;
 
 namespace AgentExecution.Host;
 
@@ -52,7 +53,14 @@ public static class AgentExecutionHost
             messaging.ServiceName = ServiceName;
         });
 
+        // Agent Execution's own tables: the model-call cache and step budgets of runs long finished.
+        services.AddRetention(_ => { },
+            new RetentionRule("model_calls", "created_at < @Cutoff", TimeSpan.FromDays(30)),
+            new RetentionRule("step_budgets", "COALESCE(closed_at, opened_at) < @Cutoff", TimeSpan.FromDays(30)),
+            new RetentionRule("finished_runs", "finished_at < @Cutoff", TimeSpan.FromDays(30)));
+
         // Per-message state: the step budget and the usage it collects.
+        services.AddScoped<IStepBudgetLedger, PostgresStepBudgetLedger>();
         services.AddScoped<StepScope>();
         services.AddScoped<IBudgetMeter>(sp => sp.GetRequiredService<StepScope>());
         services.AddScoped<UsageCollector>();
@@ -60,8 +68,8 @@ public static class AgentExecutionHost
         services.AddSingleton<IModelCallStore, ModelCallStore>();
         services.AddAiTextGeneration(configuration);
 
-        AddServiceClient<SourcesClient>(services, configuration, "sources");
-        services.AddHttpClient<KnowledgeClient>(c => c.BaseAddress = ServiceUri(configuration, "knowledge"));
+        AddServiceClient<SourcesClient>(services, configuration, "sources", attemptSeconds: 45, totalSeconds: 120);
+        AddServiceClient<KnowledgeClient>(services, configuration, "knowledge", attemptSeconds: 30, totalSeconds: 75);
         services.AddScoped<ISourceGateway>(sp => new MeteredSourceGateway(
             sp.GetRequiredService<SourcesClient>(), sp.GetRequiredService<IBudgetMeter>(), sp.GetRequiredService<IUsageRecorder>(),
             sp.GetRequiredService<IModelCallStore>(), options, sp.GetRequiredService<IClock>()));
@@ -74,18 +82,25 @@ public static class AgentExecutionHost
 
         services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
         services.AddAgentExecutionEntryPoints();
+        services.AddProblemDetailsDefaults();
         return builder;
     }
 
     public static async Task<WebApplication> StartAgentExecutionAsync(this WebApplication app, CancellationToken cancellationToken = default)
     {
         await MigrationRunner.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), AdaptersModule.MigrationsAssembly, cancellationToken);
+        app.UseProblemDetailsDefaults();
         app.MapDefaultEndpoints();
+        app.MapEndpoints();
         return app;
     }
 
-    /// <summary>Page capture can take a while (fetch, robots.txt, extraction), so Sources calls get longer timeouts.</summary>
-    private static void AddServiceClient<TClient>(IServiceCollection services, IConfiguration configuration, string name)
+    /// <summary>
+    /// A service client with its own timeouts in place of the defaults (10 s per attempt): page capture in Sources and
+    /// query embedding in Knowledge both call outside services and can take longer.
+    /// </summary>
+    private static void AddServiceClient<TClient>(IServiceCollection services, IConfiguration configuration, string name,
+        int attemptSeconds, int totalSeconds)
         where TClient : class
     {
         var client = services.AddHttpClient<TClient>(c => c.BaseAddress = ServiceUri(configuration, name));
@@ -94,9 +109,9 @@ public static class AgentExecutionHost
 #pragma warning restore EXTEXP0001
         client.AddStandardResilienceHandler(o =>
         {
-            o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(45);
-            o.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(90);
-            o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(120);
+            o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(attemptSeconds);
+            o.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(attemptSeconds * 2);
+            o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(totalSeconds);
         });
     }
 

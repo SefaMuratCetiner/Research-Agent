@@ -11,5 +11,5 @@ public sealed class LedgerConsumer<TMessage>(ISender sender) : IMessageHandler<T
     where TMessage : IIntegrationMessage
 {
     public Task<Result> HandleAsync(TMessage message, MessageContext context, CancellationToken cancellationToken) =>
-        sender.Send(new RecordMessageCommand(context.MessageId, context.CorrelationId, message), cancellationToken);
+        sender.Send(new RecordMessageCommand(context.MessageId, context.CorrelationId, message, context.TraceId, context.Actor), cancellationToken);
 }

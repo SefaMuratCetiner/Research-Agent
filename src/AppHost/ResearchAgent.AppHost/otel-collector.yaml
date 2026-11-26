@@ -6,17 +6,31 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 processors:
+  # First in every pipeline: refuse data instead of crashing when a burst would exhaust memory.
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  # Last line of defence for values that slipped past the code: no credentials, no raw caller ids.
+  attributes/scrub:
+    actions:
+      - { key: http.request.header.authorization, action: delete }
+      - { key: http.request.header.x-api-key, action: delete }
+      - { key: http.request.header.cookie, action: delete }
+      - { key: enduser.id, action: hash }
   batch:
     timeout: 2s
 
 exporters:
-  # Application logs and traces to Elasticsearch.
+  # Application logs, traces and metrics to Elasticsearch. Plain HTTP is acceptable only on the local network the
+  # AppHost creates; a shared deployment must use https and a CA (tls: ca_file).
   elasticsearch:
     endpoints: ["${env:ELASTIC_ENDPOINT}"]
     user: elastic
     password: "${env:ELASTIC_PASSWORD}"
     logs_index: researchagent-logs
     traces_index: researchagent-traces
+    metrics_index: researchagent-metrics
   # Request/response and error records to the telemetry ingest service, as OTLP JSON.
   otlphttp/ingest:
     endpoint: "${env:TELEMETRY_INGEST_ENDPOINT}"
@@ -27,9 +41,13 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [batch]
+      processors: [memory_limiter, attributes/scrub, batch]
       exporters: [elasticsearch, otlphttp/ingest]
     logs:
       receivers: [otlp]
-      processors: [batch]
+      processors: [memory_limiter, attributes/scrub, batch]
       exporters: [elasticsearch, otlphttp/ingest]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [elasticsearch]

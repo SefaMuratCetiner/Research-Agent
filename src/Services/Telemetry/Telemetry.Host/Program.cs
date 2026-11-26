@@ -21,6 +21,7 @@ builder.Services.AddSingleton(_ =>
     return dataSource.Build();
 });
 builder.Services.AddSingleton<ITelemetryStore, TelemetryStore>();
+builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>(PostgresHealthCheck.Name, tags: ["ready"], timeout: TimeSpan.FromSeconds(2));
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 
 var app = builder.Build();

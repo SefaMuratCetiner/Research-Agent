@@ -1,10 +1,27 @@
 using RabbitMQ.Client;
+using ResearchAgent.Application.Abstractions.Transactions;
+using ResearchAgent.Contracts.Operations;
+using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Messaging;
 
 /// <summary>Moves messages from this service's dead-letter queue back to its main queue, resetting the attempt count.</summary>
 public sealed class DeadLetterReplayer(RabbitConnection rabbit)
 {
+    /// <summary>
+    /// Replays up to <paramref name="maxMessages"/> dead letters and records who did it: a
+    /// <see cref="DeadLettersReplayedV1"/> goes out through the outbox for Provenance to audit.
+    /// </summary>
+    public async Task<DeadLetterReplayResult> ReplayAndRecordAsync(
+        int maxMessages, IOutbox outbox, IUnitOfWork unitOfWork, ICurrentCaller caller, IClock clock, CancellationToken cancellationToken)
+    {
+        var replayed = await ReplayAsync(maxMessages, cancellationToken);
+        var service = rabbit.Options.ServiceName;
+        outbox.Enqueue(new DeadLettersReplayedV1(service, replayed, caller.CallerId, clock.UtcNow));
+        await unitOfWork.CommitAsync(cancellationToken);
+        return new DeadLetterReplayResult(service, replayed);
+    }
+
     public async Task<int> ReplayAsync(int maxMessages, CancellationToken cancellationToken)
     {
         var options = rabbit.Options;
