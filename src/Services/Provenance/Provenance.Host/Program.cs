@@ -27,7 +27,7 @@ var app = builder.Build();
 await MigrationRunner.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), AdaptersModule.MigrationsAssembly, CancellationToken.None);
 app.UseProblemDetailsDefaults();
 app.MapDefaultEndpoints();
-app.MapProvenanceEndpoints();
+app.MapEndpoints();
 await app.RunAsync();
 
 public partial class Program;

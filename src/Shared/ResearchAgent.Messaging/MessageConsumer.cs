@@ -149,6 +149,7 @@ public sealed partial class MessageConsumer(
                 var message = MessageSerializer.Deserialize(type, delivery.Body.Span);
                 Guid? correlationId = Guid.TryParse(delivery.BasicProperties.CorrelationId, out var c) ? c : null;
                 await using var scope = scopeFactory.CreateAsyncScope();
+                scope.ServiceProvider.GetRequiredService<CorrelationContext>().Set(correlationId);
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<UnitOfWork>();
                 unitOfWork.RecordProcessed(messageId, options.ServiceName);
                 var result = await handler(scope.ServiceProvider, message, new MessageContext(messageId, type, attempt, correlationId), stoppingToken);

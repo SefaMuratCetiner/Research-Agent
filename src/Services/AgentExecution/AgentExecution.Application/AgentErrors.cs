@@ -2,8 +2,13 @@ using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application;
 
-public static class AgentErrors
+/// <summary>The expected failures of this module. Codes start with "agent.".</summary>
+public sealed class AgentErrors : IErrorCatalog
 {
+    public string Prefix => "agent";
+
+    public IReadOnlyCollection<Error> Errors { get; } = ErrorCatalog.Collect(typeof(AgentErrors));
+
     public static readonly Error InvalidModelOutput = Error.Unexpected("agent.invalid_model_output", "The model output did not match the expected shape.");
     public static readonly Error EmptyPlan = Error.Unexpected("agent.empty_plan", "The planner produced no sub-questions.");
     public static readonly Error NoSources = Error.Unexpected("agent.no_sources", "No search result could be captured.");

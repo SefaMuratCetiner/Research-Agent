@@ -24,7 +24,7 @@ public interface IInboxRecorder
 /// Scoped per HTTP request or message. Opens its transaction lazily, writes queued outbox rows and the inbox row on
 /// commit, and commits once.
 /// </summary>
-public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock)
+public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock, ICorrelationContext correlation)
     : IUnitOfWork, IOutbox, IDbSession, IInboxRecorder, IAsyncDisposable
 {
     private readonly List<(IIntegrationMessage Message, Guid? CorrelationId)> _pending = [];
@@ -50,7 +50,9 @@ public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock)
         return (_connection, _transaction!);
     }
 
-    public void Enqueue(IIntegrationMessage message, Guid? correlationId = null) => _pending.Add((message, correlationId));
+    /// <summary>Queues a message. Without an explicit correlation id it takes the scope's one.</summary>
+    public void Enqueue(IIntegrationMessage message, Guid? correlationId = null) =>
+        _pending.Add((message, correlationId ?? correlation.CorrelationId));
 
     public void RecordProcessed(Guid messageId, string consumer) => _inbox = (messageId, consumer);
 

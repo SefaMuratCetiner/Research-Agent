@@ -5,9 +5,9 @@ using ResearchAgent.SharedKernel;
 
 namespace Orchestration.Application.Features.GetReport;
 
-public sealed record GetReportQuery(Guid RunId) : IRequest<Result<RunReportView>>;
+public sealed record GetReportQuery(Guid RunId) : IQuery<RunReportView>;
 
-public sealed class GetReportHandler(IRunQueries queries) : IRequestHandler<GetReportQuery, Result<RunReportView>>
+public sealed class GetReportHandler(IRunQueries queries) : IQueryHandler<GetReportQuery, RunReportView>
 {
     public async Task<Result<RunReportView>> Handle(GetReportQuery request, CancellationToken cancellationToken)
     {

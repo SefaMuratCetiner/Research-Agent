@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Telemetry.Adapters\Telemetry.Adapters.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />
   </ItemGroup>
 </Project>

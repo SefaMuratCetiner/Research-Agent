@@ -7,10 +7,10 @@ using ResearchAgent.SharedKernel;
 
 namespace Orchestration.Application.Features.RecordStepFailed;
 
-public sealed record RecordStepFailedCommand(AgentStepFailedV1 Failure) : IRequest<Result>, ITransactionalRequest;
+public sealed record RecordStepFailedCommand(AgentStepFailedV1 Failure) : ICommand;
 
 public sealed class RecordStepFailedHandler(IResearchRunRepository runs, RunProgression progression, IClock clock)
-    : IRequestHandler<RecordStepFailedCommand, Result>
+    : ICommandHandler<RecordStepFailedCommand>
 {
     public async Task<Result> Handle(RecordStepFailedCommand request, CancellationToken cancellationToken)
     {

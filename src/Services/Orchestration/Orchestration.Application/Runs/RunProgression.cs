@@ -8,70 +8,30 @@ namespace Orchestration.Application.Runs;
 
 /// <summary>
 /// The one place where a changed run is persisted: it advances the state machine, queues a command for every step
-/// to dispatch, turns domain events into progress events and integration events, and saves the aggregate. All of it
-/// commits in the caller's unit of work.
+/// to dispatch, publishes the run's domain events to their handlers (progress events, integration events), and
+/// saves the aggregate. All of it commits in the caller's unit of work.
 /// </summary>
 public sealed class RunProgression(
     IResearchRunRepository runs,
-    IRunEventLog events,
     IOutbox outbox,
+    IPublisher publisher,
     IIdGenerator ids,
     IClock clock,
     RunPolicies policies)
 {
     public async Task<Result> AdvanceAndSaveAsync(ResearchRun run, IReadOnlyList<RunStep> alsoDispatch, CancellationToken cancellationToken)
     {
-        var now = clock.UtcNow;
-        var dispatch = alsoDispatch.Concat(run.Advance(ids.NewId, now, policies)).ToList();
+        var dispatch = alsoDispatch.Concat(run.Advance(ids.NewId, clock.UtcNow, policies)).ToList();
 
         foreach (var step in dispatch)
         {
             outbox.Enqueue(ContractMapping.CommandFor(run, step), correlationId: run.Id);
         }
 
-        foreach (var domainEvent in run.DomainEvents)
+        // Handlers run here, before the save and inside the same unit of work, so their writes commit with the run.
+        foreach (var domainEvent in run.DomainEvents.ToList())
         {
-            switch (domainEvent)
-            {
-                case RunStatusChanged changed:
-                    await events.AppendAsync(run.Id, "status", new
-                    {
-                        from = changed.From.ToContract(),
-                        to = changed.To.ToContract(),
-                        failureCode = run.FailureCode,
-                    }, cancellationToken);
-                    break;
-                case StepDispatched dispatched:
-                    await events.AppendAsync(run.Id, "step_dispatched", new
-                    {
-                        stepId = dispatched.Step.Id,
-                        role = dispatched.Step.Role.ToContract(),
-                        attempt = dispatched.Step.Attempt,
-                        subQuestion = dispatched.Step.SubQuestion,
-                        reservedUsd = dispatched.Step.Reserved.Usd,
-                    }, cancellationToken);
-                    break;
-                case StepSettled settled:
-                    await events.AppendAsync(run.Id, "step_settled", new
-                    {
-                        stepId = settled.StepId,
-                        role = settled.Role.ToContract(),
-                        status = settled.Status.ToString().ToLowerInvariant(),
-                        chargedUsd = settled.Charged.Usd,
-                        spentUsd = run.Charged.Usd,
-                    }, cancellationToken);
-                    break;
-                case RunFinished finished:
-                    outbox.Enqueue(ContractMapping.CompletedEvent(run, now), correlationId: run.Id);
-                    await events.AppendAsync(run.Id, "run_finished", new
-                    {
-                        status = finished.Status.ToContract(),
-                        failureCode = run.FailureCode,
-                        spentUsd = run.Charged.Usd,
-                        report = run.ReportJson is null ? null : $"/research-runs/{run.Id}/report",
-                    }, cancellationToken);
-                    break;
-            }
+            await publisher.PublishDomainEventAsync(domainEvent, cancellationToken);
         }
 
         var saved = await runs.SaveAsync(run, cancellationToken);

@@ -8,7 +8,7 @@ namespace Orchestration.Application.Features.StartResearchRun;
 
 /// <summary>Starts a run. The same idempotency key returns the run it created before, so retries never pay twice.</summary>
 public sealed record StartResearchRunCommand(string Question, decimal? BudgetUsd, string? IdempotencyKey)
-    : IRequest<Result<StartResearchRunResponse>>, ITransactionalRequest;
+    : ICommand<StartResearchRunResponse>;
 
 public sealed record StartResearchRunResponse(Guid RunId, bool Created);
 
@@ -32,7 +32,7 @@ public sealed class StartResearchRunHandler(
     IOutbox outbox,
     IIdGenerator ids,
     IClock clock,
-    OrchestrationOptions options) : IRequestHandler<StartResearchRunCommand, Result<StartResearchRunResponse>>
+    OrchestrationOptions options) : ICommandHandler<StartResearchRunCommand, StartResearchRunResponse>
 {
     public async Task<Result<StartResearchRunResponse>> Handle(StartResearchRunCommand request, CancellationToken cancellationToken)
     {

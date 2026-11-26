@@ -137,6 +137,13 @@ public sealed class ResearchRunTests(SystemFixture system)
         using var missing = await system.Api.GetAsync($"/research-runs/{Guid.NewGuid()}", Ct);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Contains("orchestration.run_not_found", await missing.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.True(Guid.TryParse(missing.Headers.GetValues("X-Correlation-Id").Single(), out _));
+
+        var correlationId = Guid.NewGuid();
+        using var withId = new HttpRequestMessage(HttpMethod.Get, $"/research-runs/{Guid.NewGuid()}");
+        withId.Headers.Add("X-Correlation-Id", correlationId.ToString());
+        using var echoed = await system.Api.SendAsync(withId, Ct);
+        Assert.Equal(correlationId.ToString(), echoed.Headers.GetValues("X-Correlation-Id").Single());
 
         using var tooRich = await system.Api.PostAsJsonAsync("/research-runs", new { question = "q", budgetUsd = 0.75m }, Ct);
         Assert.Equal(HttpStatusCode.BadRequest, tooRich.StatusCode);
@@ -149,9 +156,11 @@ public sealed class ResearchRunTests(SystemFixture system)
     [Fact]
     public async Task A_worker_that_dies_mid_step_is_resumed_and_replays_calls_it_already_paid_for()
     {
+        // The model fake is shared by the whole collection, so count from here: earlier runs already made summary calls.
+        var summariesBefore = system.Models.Count("summary");
         system.Models.HoldKind = "summary";
         var runId = await StartAsync("Is Widget 10 faster than Widget 9?");
-        await WaitUntilAsync(() => Task.FromResult(system.Models.Count("summary") >= 1), "the report check to reach the summary", 60);
+        await WaitUntilAsync(() => Task.FromResult(system.Models.Count("summary") > summariesBefore), "the report check to reach the summary", 60);
 
         var plans = system.Models.Count("plan");
         var checks = system.Models.Count("check");

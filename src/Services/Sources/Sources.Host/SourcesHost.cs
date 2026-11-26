@@ -33,7 +33,13 @@ public static class SourcesHost
             throw new InvalidOperationException("Invalid configuration: " + string.Join(" ", problems));
         }
 
-        ErrorCatalog.EnsureValid(ErrorCatalog.Collect(typeof(SourcesErrors)));
+        // Expected failures: each code carries its catalog's prefix and is unique in this host.
+        IErrorCatalog[] errorCatalogs = [new SourcesErrors()];
+        ErrorCatalog.EnsureValid(errorCatalogs);
+        foreach (var catalog in errorCatalogs)
+        {
+            services.AddSingleton(catalog);
+        }
 
         services.AddPostgresPersistence(configuration.GetConnectionString(DatabaseName)
             ?? throw new InvalidOperationException($"Connection string '{DatabaseName}' is missing."));
@@ -54,7 +60,7 @@ public static class SourcesHost
         await MigrationRunner.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), AdaptersModule.MigrationsAssembly, cancellationToken);
         app.UseProblemDetailsDefaults();
         app.MapDefaultEndpoints();
-        app.MapSourcesEndpoints();
+        app.MapEndpoints();
         return app;
     }
 }

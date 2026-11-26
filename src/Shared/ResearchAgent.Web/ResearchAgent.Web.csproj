@@ -3,5 +3,6 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\ResearchAgent.SharedKernel\ResearchAgent.SharedKernel.csproj" />
+    <ProjectReference Include="..\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />
   </ItemGroup>
 </Project>

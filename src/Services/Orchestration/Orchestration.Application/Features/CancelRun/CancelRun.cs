@@ -6,10 +6,10 @@ using ResearchAgent.SharedKernel;
 
 namespace Orchestration.Application.Features.CancelRun;
 
-public sealed record CancelRunCommand(Guid RunId) : IRequest<Result>, ITransactionalRequest;
+public sealed record CancelRunCommand(Guid RunId) : ICommand;
 
 public sealed class CancelRunHandler(IResearchRunRepository runs, RunProgression progression, IClock clock)
-    : IRequestHandler<CancelRunCommand, Result>
+    : ICommandHandler<CancelRunCommand>
 {
     public async Task<Result> Handle(CancelRunCommand request, CancellationToken cancellationToken)
     {

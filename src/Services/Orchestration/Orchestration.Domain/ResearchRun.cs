@@ -385,7 +385,7 @@ public sealed class ResearchRun : AggregateRoot<Guid>
         }
 
         UpdatedAt = now;
-        Raise(new StepSettled(Id, step.Id, step.Role, step.Status, step.Charged));
+        Raise(new StepSettled(Id, step.Id, step.Role, step.Status, step.Charged, Charged));
     }
 
     private void AddStep(RunStep step)
@@ -417,7 +417,7 @@ public sealed class ResearchRun : AggregateRoot<Guid>
         FailureCode = failureCode;
         CompletedAt = now;
         ChangeStatus(terminal, now);
-        Raise(new RunFinished(Id, terminal));
+        Raise(new RunFinished(this));
         return [];
     }
 }

@@ -8,13 +8,13 @@ using ResearchAgent.SharedKernel;
 namespace Orchestration.Application.Features.RecordStepCompleted;
 
 /// <summary>Records a worker's result, charges its cost, and dispatches whatever the run needs next.</summary>
-public sealed record RecordStepCompletedCommand(AgentStepCompletedV1 Result) : IRequest<Result>, ITransactionalRequest;
+public sealed record RecordStepCompletedCommand(AgentStepCompletedV1 Result) : ICommand;
 
 public sealed class RecordStepCompletedHandler(
     IResearchRunRepository runs,
     RunProgression progression,
     IClock clock,
-    RunPolicies policies) : IRequestHandler<RecordStepCompletedCommand, Result>
+    RunPolicies policies) : ICommandHandler<RecordStepCompletedCommand>
 {
     public async Task<Result> Handle(RecordStepCompletedCommand request, CancellationToken cancellationToken)
     {

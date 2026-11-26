@@ -18,6 +18,23 @@ public static class ErrorCatalog
                     .Select(p => (Error)p.GetValue(null)!)))
             .ToList();
 
+    /// <summary>Throws when a code repeats across catalogs or does not start with its catalog's prefix.</summary>
+    public static void EnsureValid(IEnumerable<IErrorCatalog> catalogs)
+    {
+        var list = catalogs.ToList();
+        var problems = list
+            .SelectMany(c => c.Errors
+                .Where(e => !e.Code.StartsWith(c.Prefix + ".", StringComparison.Ordinal))
+                .Select(e => $"Error code '{e.Code}' in {c.GetType().Name} does not start with '{c.Prefix}.'."))
+            .ToList();
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException(string.Join(Environment.NewLine, problems));
+        }
+
+        EnsureValid(list.SelectMany(c => c.Errors));
+    }
+
     /// <summary>Throws when a code repeats or lacks a <c>module.</c> prefix. Call it while the host starts.</summary>
     public static void EnsureValid(IEnumerable<Error> errors)
     {

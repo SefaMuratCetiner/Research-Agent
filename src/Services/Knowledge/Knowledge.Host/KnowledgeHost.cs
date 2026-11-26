@@ -30,7 +30,13 @@ public static class KnowledgeHost
             throw new InvalidOperationException($"Invalid configuration: Ai:Embedding:Dimensions must be {EmbeddingDimensions} to match the store.");
         }
 
-        ErrorCatalog.EnsureValid(ErrorCatalog.Collect(typeof(KnowledgeErrors)));
+        // Expected failures: each code carries its catalog's prefix and is unique in this host.
+        IErrorCatalog[] errorCatalogs = [new KnowledgeErrors()];
+        ErrorCatalog.EnsureValid(errorCatalogs);
+        foreach (var catalog in errorCatalogs)
+        {
+            services.AddSingleton(catalog);
+        }
 
         services.AddPostgresPersistence(
             configuration.GetConnectionString(DatabaseName) ?? throw new InvalidOperationException($"Connection string '{DatabaseName}' is missing."),
@@ -57,7 +63,7 @@ public static class KnowledgeHost
         await dataSource.ReloadTypesAsync(cancellationToken);
         app.UseProblemDetailsDefaults();
         app.MapDefaultEndpoints();
-        app.MapKnowledgeEndpoints();
+        app.MapEndpoints();
         return app;
     }
 }

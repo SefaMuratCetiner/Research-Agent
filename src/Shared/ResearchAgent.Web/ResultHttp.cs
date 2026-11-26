@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using ResearchAgent.SharedKernel;
@@ -37,16 +36,19 @@ public static class ResultHttp
         result.IsSuccess ? onSuccess() : Problem(result.Error);
 
     /// <summary>Problem details for every response, and a global handler that hides exception details.</summary>
-    public static IServiceCollection AddProblemDetailsDefaults(this IServiceCollection services) =>
+    public static IServiceCollection AddProblemDetailsDefaults(this IServiceCollection services)
+    {
         services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
             ctx.ProblemDetails.Extensions.TryAdd("traceId", Activity.Current?.TraceId.ToString() ?? ctx.HttpContext.TraceIdentifier));
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        return services;
+    }
 
+    /// <summary>Correlation id first, so even a failed request echoes it; then the exception handler and status pages.</summary>
     public static WebApplication UseProblemDetailsDefaults(this WebApplication app)
     {
-        app.UseExceptionHandler(new ExceptionHandlerOptions
-        {
-            StatusCodeSelector = _ => StatusCodes.Status500InternalServerError,
-        });
+        app.Use(CorrelationHttp.Middleware);
+        app.UseExceptionHandler();
         app.UseStatusCodePages();
         return app;
     }

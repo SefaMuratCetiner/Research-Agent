@@ -39,9 +39,16 @@ public static class OrchestrationHost
             throw new InvalidOperationException("Invalid configuration: Orchestration:LeaseRecovery is out of range.");
         }
 
-        ErrorCatalog.EnsureValid(ErrorCatalog.Collect(typeof(OrchestrationErrors)));
+        // Expected failures: each code carries its catalog's prefix and is unique in this host.
+        IErrorCatalog[] errorCatalogs = [new OrchestrationErrors()];
+        ErrorCatalog.EnsureValid(errorCatalogs);
 
         var services = builder.Services;
+        foreach (var catalog in errorCatalogs)
+        {
+            services.AddSingleton(catalog);
+        }
+
         services.AddSingleton(options);
         services.AddSingleton(options.ToPolicies());
         services.AddPostgresPersistence(configuration.GetConnectionString(DatabaseName)
@@ -53,7 +60,9 @@ public static class OrchestrationHost
             messaging.ServiceName = ServiceName;
         });
 
-        services.AddScoped<ISender, Sender>();
+        services.AddScoped<Sender>();
+        services.AddScoped<ISender>(sp => sp.GetRequiredService<Sender>());
+        services.AddScoped<IPublisher>(sp => sp.GetRequiredService<Sender>());
         foreach (var (service, implementation) in ApplicationModule.Handlers())
         {
             services.AddScoped(service, implementation);
@@ -80,8 +89,7 @@ public static class OrchestrationHost
         app.UseProblemDetailsDefaults();
         app.MapOpenApi();
         app.MapDefaultEndpoints();
-        app.MapResearchRunEndpoints();
-        app.MapAdminEndpoints();
+        app.MapEndpoints();
         return app;
     }
 }

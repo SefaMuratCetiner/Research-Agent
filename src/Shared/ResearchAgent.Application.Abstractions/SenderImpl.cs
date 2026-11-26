@@ -2,9 +2,39 @@ using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Application.Abstractions;
 
-/// <summary>A small in-house mediator: resolves the handler and wraps it in the registered behaviours.</summary>
-public sealed class Sender(IServiceProvider services) : ISender
+/// <summary>
+/// A small in-house mediator: resolves the handler and wraps it in the registered behaviours,
+/// and publishes domain events to their handlers.
+/// </summary>
+public sealed class Sender(IServiceProvider services) : ISender, IPublisher
 {
+    public async Task PublishDomainEventAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
+        var wrapperType = typeof(EventDispatcher<>).MakeGenericType(domainEvent.GetType());
+        var dispatcher = (IEventDispatcher)Activator.CreateInstance(wrapperType)!;
+        await dispatcher.Dispatch(domainEvent, services, cancellationToken);
+    }
+
+    private interface IEventDispatcher
+    {
+        Task Dispatch(IDomainEvent domainEvent, IServiceProvider services, CancellationToken cancellationToken);
+    }
+
+    private sealed class EventDispatcher<TEvent> : IEventDispatcher
+        where TEvent : IDomainEvent
+    {
+        public async Task Dispatch(IDomainEvent domainEvent, IServiceProvider services, CancellationToken cancellationToken)
+        {
+            var handlers = (IEnumerable<IDomainEventHandler<TEvent>>?)services.GetService(
+                typeof(IEnumerable<IDomainEventHandler<TEvent>>)) ?? [];
+            foreach (var handler in handlers)
+            {
+                await handler.HandleAsync((TEvent)domainEvent, cancellationToken);
+            }
+        }
+    }
+
     public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
         where TResponse : Result
     {

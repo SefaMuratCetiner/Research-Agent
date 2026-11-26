@@ -21,18 +21,36 @@ public static class KnowledgeEntryPoints
         services.AddScoped<EmbedPendingFindingsHandler>();
         services.AddMessageHandler<ResearchRunCompletedV1, ArchiveRunHandler>();
         services.AddHostedService<EmbeddingJob>();
+        services.AddEndpoints(typeof(KnowledgeEntryPoints).Assembly);
         return services;
     }
+}
 
-    public static IEndpointRouteBuilder MapKnowledgeEndpoints(this IEndpointRouteBuilder app)
-    {
+/// <summary>POST /knowledge/search: recall past findings by meaning and text.</summary>
+public sealed class SearchKnowledgeEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapPost("/knowledge/search", async (KnowledgeSearchRequest request, SearchKnowledgeHandler handler, CancellationToken ct) =>
             (await handler.Handle(request, ct)).ToHttp(r => TypedResults.Ok(r))).WithTags("Knowledge");
-        app.MapGet("/reports", async (int? limit, ReportQueriesHandler handler, CancellationToken ct) =>
-            (await handler.ListAsync(limit ?? 50, ct)).ToHttp(r => TypedResults.Ok(r))).WithTags("Reports");
-        app.MapGet("/reports/{runId:guid}", async (Guid runId, ReportQueriesHandler handler, CancellationToken ct) =>
-            (await handler.GetAsync(runId, ct)).ToHttp(r => TypedResults.Ok(r))).WithTags("Reports");
-        return app;
+}
+
+/// <summary>Archived reports.</summary>
+public sealed class ReportsGroup : IEndpointGroup
+{
+    public string Prefix => "/reports";
+
+    public void Configure(RouteGroupBuilder group) => group.WithTags("Reports");
+}
+
+/// <summary>GET /reports and GET /reports/{runId}.</summary>
+public sealed class ReportEndpoints : IEndpoint<ReportsGroup>
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/", async (int? limit, ReportQueriesHandler handler, CancellationToken ct) =>
+            (await handler.ListAsync(limit ?? 50, ct)).ToHttp(r => TypedResults.Ok(r)));
+        app.MapGet("/{runId:guid}", async (Guid runId, ReportQueriesHandler handler, CancellationToken ct) =>
+            (await handler.GetAsync(runId, ct)).ToHttp(r => TypedResults.Ok(r)));
     }
 }
 

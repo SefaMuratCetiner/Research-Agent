@@ -29,9 +29,16 @@ public static class AgentExecutionHost
             throw new InvalidOperationException("Invalid configuration: " + string.Join(" ", problems));
         }
 
-        ErrorCatalog.EnsureValid(ErrorCatalog.Collect(typeof(AgentErrors), typeof(AiErrors)));
+        // Expected failures: each code carries its catalog's prefix and is unique in this host.
+        IErrorCatalog[] errorCatalogs = [new AgentErrors(), new AiErrors()];
+        ErrorCatalog.EnsureValid(errorCatalogs);
 
         services.AddSingleton(options);
+        foreach (var catalog in errorCatalogs)
+        {
+            services.AddSingleton(catalog);
+        }
+
         services.AddPostgresPersistence(configuration.GetConnectionString(DatabaseName)
             ?? throw new InvalidOperationException($"Connection string '{DatabaseName}' is missing."));
         services.AddRabbitMessaging(messaging =>

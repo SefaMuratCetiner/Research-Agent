@@ -104,6 +104,21 @@ Defaults route planning and synthesis to `claude-opus-5-5`, extraction to `claud
 `gpt-5-mini`. **Check the OpenAI model name and its prices in `src/Services/AgentExecution/AgentExecution.Host/appsettings.json`
 before the first real run**, and the Tavily credit price (`SearchCostUsd`, 0.008 by default).
 
+## Code conventions
+
+- **Requests.** A use case is an `ICommand`, `ICommand<T>` or `IQuery<T>` with an `ICommandHandler` or `IQueryHandler`.
+  Handlers, validators and domain event handlers are found by scanning the application assembly. Behaviours, outer
+  to inner: telemetry span, logging of expected failures, validation, transaction (commands only).
+- **Domain events.** `RunProgression` publishes a run's events through `IPublisher` before it saves the run, so every
+  `IDomainEventHandler<T>` (progress events, the completion message in the outbox) commits in the same transaction.
+- **Errors.** Each module has one `IErrorCatalog` (`OrchestrationErrors`, `AgentErrors`, `AiErrors`, `SourcesErrors`,
+  `KnowledgeErrors`). Hosts register theirs and validate them at startup. Unexpected exceptions reach
+  `GlobalExceptionHandler`, which logs them and answers 500 problem details with a trace id and no internals.
+- **Endpoints.** One `IEndpoint` class per route (or a few related ones), placed in a group with `IEndpoint<TGroup>`.
+  `AddEndpoints(assembly)` registers them and `MapEndpoints()` maps them.
+- **Correlation.** `X-Correlation-Id` is read or created per HTTP request and echoed back; consumers take it from the
+  message. `ICorrelationContext` carries it, and the outbox stamps it on every message that has no explicit one.
+
 ## Tests
 
 ```bash
@@ -113,7 +128,9 @@ dotnet test --solution ResearchAgentV4.slnx
 - Unit tests: the run state machine and budget rules, the AI pipeline (cache, budget, clamping, cross-provider routing),
   every agent role with scripted models, quote matching, SSRF address rules, the safe fetcher against a loopback server,
   robots.txt, HTML extraction, OTLP parsing.
-- Architecture tests: cores free of frameworks and vendors, rings depend inward, no service references another.
+- Architecture tests: cores free of frameworks and vendors, rings depend inward, no service references another; no
+  secrets in any committed `appsettings*.json`; every error code starts with its catalog's prefix and is unique; every
+  request is an `ICommand` or an `IQuery`, query handlers take no write port; endpoints are scannable.
 - Integration tests (`tests/ResearchAgent.IntegrationTests`): Orchestration, Agent Execution, Sources and Knowledge run in
   one process over real HTTP, Postgres and RabbitMQ, with fake models, search, pages and embeddings. They cover a full
   run with citation checks against stored snapshots, idempotency, SSE replay, reuse of earlier findings, and a worker

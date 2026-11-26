@@ -2,8 +2,13 @@ using ResearchAgent.SharedKernel;
 
 namespace Sources.Application;
 
-public static class SourcesErrors
+/// <summary>The expected failures of this module. Codes start with "sources.".</summary>
+public sealed class SourcesErrors : IErrorCatalog
 {
+    public string Prefix => "sources";
+
+    public IReadOnlyCollection<Error> Errors { get; } = ErrorCatalog.Collect(typeof(SourcesErrors));
+
     public static readonly Error InvalidUrl = Error.Validation("sources.invalid_url", "The URL must be an absolute http or https URL.");
     public static readonly Error QueryRequired = Error.Validation("sources.query_required", "The search query is required.");
     public static readonly Error QuoteRequired = Error.Validation("sources.quote_required", "The quote is required.");

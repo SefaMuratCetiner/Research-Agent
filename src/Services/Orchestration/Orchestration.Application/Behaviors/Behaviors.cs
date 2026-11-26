@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Logging;
 using ResearchAgent.Application.Abstractions;
 using ResearchAgent.SharedKernel;
 
@@ -26,6 +27,35 @@ public sealed class TelemetryBehavior<TRequest, TResponse> : IPipelineBehavior<T
 
         return response;
     }
+}
+
+/// <summary>
+/// Logs expected failures (error code and type) and how long the use case took. Successes are left to the
+/// telemetry span, and exceptions to the global handler, so each outcome is logged once.
+/// </summary>
+public sealed partial class LoggingBehavior<TRequest, TResponse>(
+    ILogger<LoggingBehavior<TRequest, TResponse>> logger, ICorrelationContext correlation)
+    : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : IRequest<TResponse>
+    where TResponse : Result
+{
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    {
+        var started = Stopwatch.GetTimestamp();
+        var response = await next();
+        if (response.IsFailure)
+        {
+            using var scope = logger.BeginScope(new Dictionary<string, object?> { ["CorrelationId"] = correlation.CorrelationId });
+            LogFailure(logger, typeof(TRequest).Name, response.Error.Code, response.Error.Type,
+                Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
+
+        return response;
+    }
+
+    [LoggerMessage(EventId = 4000, Level = LogLevel.Warning,
+        Message = "{Request} failed with {ErrorCode} ({ErrorType}) after {ElapsedMs:0.0} ms")]
+    private static partial void LogFailure(ILogger logger, string request, string errorCode, ErrorType errorType, double elapsedMs);
 }
 
 /// <summary>Business-stage validation before any transaction opens.</summary>
@@ -60,14 +90,14 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
     }
 }
 
-/// <summary>Innermost behaviour for state-changing requests: commit on success, roll back on failure.</summary>
+/// <summary>Innermost behaviour for commands: commit on success, roll back on failure. Queries pass through.</summary>
 public sealed class TransactionBehavior<TRequest, TResponse>(IUnitOfWork unitOfWork) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (request is not ITransactionalRequest)
+        if (request is not IBaseCommand)
         {
             return await next();
         }

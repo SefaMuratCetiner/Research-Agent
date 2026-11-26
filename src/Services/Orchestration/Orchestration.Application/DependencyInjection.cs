@@ -1,42 +1,40 @@
+using System.Reflection;
 using Orchestration.Application.Behaviors;
-using Orchestration.Application.Features.CancelRun;
-using Orchestration.Application.Features.GetReport;
-using Orchestration.Application.Features.GetRunEvents;
-using Orchestration.Application.Features.GetRunStatus;
-using Orchestration.Application.Features.RecordStepCompleted;
-using Orchestration.Application.Features.RecordStepFailed;
-using Orchestration.Application.Features.RecoverExpiredLeases;
-using Orchestration.Application.Features.StartResearchRun;
-using Orchestration.Application.Abstractions;
 using Orchestration.Application.Runs;
 using Orchestration.Domain;
 using ResearchAgent.Application.Abstractions;
-using ResearchAgent.SharedKernel;
 
 namespace Orchestration.Application;
 
-/// <summary>Registration entry point of the application ring. Takes a plain registration callback so the ring stays free of DI packages.</summary>
+/// <summary>Registration entry point of the application ring. Returns plain type pairs so the ring stays free of DI packages.</summary>
 public static class ApplicationModule
 {
-    public static IEnumerable<(Type Service, Type Implementation)> Handlers() =>
+    private static readonly Type[] ScannedOpenInterfaces =
     [
-        (typeof(IRequestHandler<StartResearchRunCommand, Result<StartResearchRunResponse>>), typeof(StartResearchRunHandler)),
-        (typeof(IRequestHandler<CancelRunCommand, Result>), typeof(CancelRunHandler)),
-        (typeof(IRequestHandler<GetRunStatusQuery, Result<RunStatusView>>), typeof(GetRunStatusHandler)),
-        (typeof(IRequestHandler<GetReportQuery, Result<RunReportView>>), typeof(GetReportHandler)),
-        (typeof(IRequestHandler<GetRunEventsQuery, Result<RunEventsPage>>), typeof(GetRunEventsHandler)),
-        (typeof(IRequestHandler<RecordStepCompletedCommand, Result>), typeof(RecordStepCompletedHandler)),
-        (typeof(IRequestHandler<RecordStepFailedCommand, Result>), typeof(RecordStepFailedHandler)),
-        (typeof(IRequestHandler<RecoverRunLeasesCommand, Result<int>>), typeof(RecoverRunLeasesHandler)),
-        (typeof(IRequestHandler<FindRunsWithExpiredLeasesQuery, Result<IReadOnlyList<Guid>>>), typeof(FindRunsWithExpiredLeasesHandler)),
-        (typeof(IValidator<StartResearchRunCommand>), typeof(StartResearchRunValidator)),
-        (typeof(RunProgression), typeof(RunProgression)),
+        typeof(IRequestHandler<,>),
+        typeof(IValidator<>),
+        typeof(IDomainEventHandler<>),
     ];
 
-    /// <summary>Pipeline behaviours, outer to inner: telemetry, validation, transaction.</summary>
+    /// <summary>
+    /// Every request handler, validator and domain event handler in this assembly, found by scanning, plus the
+    /// run progression service. A new feature file needs no registration line.
+    /// </summary>
+    public static IEnumerable<(Type Service, Type Implementation)> Handlers()
+    {
+        var scanned = typeof(ApplicationModule).Assembly.DefinedTypes
+            .Where(t => t is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false })
+            .SelectMany(t => t.ImplementedInterfaces
+                .Where(i => i.IsGenericType && ScannedOpenInterfaces.Contains(i.GetGenericTypeDefinition()))
+                .Select(i => (Service: i, Implementation: t.AsType())));
+        return scanned.Append((typeof(RunProgression), typeof(RunProgression))).ToList();
+    }
+
+    /// <summary>Pipeline behaviours, outer to inner: telemetry, logging, validation, transaction.</summary>
     public static IEnumerable<Type> OpenBehaviors() =>
     [
         typeof(TelemetryBehavior<,>),
+        typeof(LoggingBehavior<,>),
         typeof(ValidationBehavior<,>),
         typeof(TransactionBehavior<,>),
     ];

@@ -2,8 +2,13 @@ using ResearchAgent.SharedKernel;
 
 namespace Orchestration.Domain;
 
-public static class OrchestrationErrors
+/// <summary>The expected failures of this module. Codes start with "orchestration.".</summary>
+public sealed class OrchestrationErrors : IErrorCatalog
 {
+    public string Prefix => "orchestration";
+
+    public IReadOnlyCollection<Error> Errors { get; } = ErrorCatalog.Collect(typeof(OrchestrationErrors));
+
     public static readonly Error QuestionRequired = Error.Validation("orchestration.question_required", "The question is required.");
     public static readonly Error QuestionTooLong = Error.Validation("orchestration.question_too_long", "The question is longer than 2000 characters.");
     public static readonly Error BudgetOutOfRange = Error.Validation("orchestration.budget_out_of_range", "The budget must be above zero and at most the configured maximum.");
