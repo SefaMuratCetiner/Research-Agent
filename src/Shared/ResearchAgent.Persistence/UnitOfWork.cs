@@ -14,7 +14,7 @@ namespace ResearchAgent.Persistence;
 /// commit, and commits once.
 /// </summary>
 public sealed class UnitOfWork(NpgsqlDataSource dataSource, IClock clock, ICorrelationContext correlation, ICurrentCaller caller)
-    : IUnitOfWork, IOutbox, IDbSession, IInboxRecorder, IAsyncDisposable
+    : IUnitOfWork, IOutbox, IDbSession, IAsyncDisposable
 {
     private readonly List<(IIntegrationMessage Message, Guid? CorrelationId)> _pending = [];
     private NpgsqlConnection? _connection;

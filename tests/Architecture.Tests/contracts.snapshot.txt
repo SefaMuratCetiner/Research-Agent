@@ -1,5 +1,6 @@
 AgentStepCompletedV1(runId: Guid, stepId: Guid, attempt: Int32, role: String, output: StepOutputV1, usage: UsageV1)
 AgentStepFailedV1(runId: Guid, stepId: Guid, attempt: Int32, role: String, errorCode: String, reason: String, usage: UsageV1)
+AgentStepStartedV1(runId: Guid, stepId: Guid, attempt: Int32, role: String, startedAt: DateTimeOffset)
 CaptureSnapshotRequest(url: String, runId: Guid?)
 CitationV1(findingId: Guid, url: String, title: String, retrievedAt: DateTimeOffset, contentHash: String, quote: String, snapshotId: Guid, startOffset: Int32, endOffset: Int32)
 DeadLettersReplayedV1(service: String, replayed: Int32, actor: String, replayedAt: DateTimeOffset)

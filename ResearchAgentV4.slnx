@@ -59,6 +59,7 @@
     <Project Path="tests/ResearchAgent.Application.Abstractions.Tests/ResearchAgent.Application.Abstractions.Tests.csproj" />
     <Project Path="tests/ResearchAgent.IntegrationTests/ResearchAgent.IntegrationTests.csproj" />
     <Project Path="tests/Sources.Tests/Sources.Tests.csproj" />
+    <Project Path="tests/ResearchAgent.AppHost.Tests/ResearchAgent.AppHost.Tests.csproj" />
     <Project Path="tests/Telemetry.Tests/Telemetry.Tests.csproj" />
   </Folder>
 </Solution>

@@ -58,6 +58,10 @@ the output allowance shrinks to what is affordable or the call is refused. A run
 Prerequisites: .NET SDK 10.0.100 or later, Docker (Aspire starts Postgres with pgvector, RabbitMQ, Elasticsearch and
 the OpenTelemetry Collector as containers).
 
+Elasticsearch serves HTTPS only. On the first run the AppHost creates a local certificate authority and a server
+certificate in `src/AppHost/ResearchAgent.AppHost/.certs/elasticsearch` (ignored by git); delete that folder to make new
+ones. To query Elasticsearch yourself, trust `ca.crt` from that folder, for example `curl --cacert ca.crt -u elastic`.
+
 Set the three secrets once (they are Aspire parameters kept in user secrets, never in files):
 
 ```bash
@@ -97,7 +101,7 @@ OpenAPI for Orchestration is at `/openapi/v1.json`.
 All options are typed and validated at startup; a bad value stops the host.
 
 - `Orchestration` (Orchestration host): `MaxBudgetUsd` (0.50), `MinBudgetUsd` (0.05), budget shares per role,
-  `MinimumStepUsd`, `MaxSubQuestions`, leases per role, `MaxAttempts`, `LeaseRecovery`.
+  `MinimumStepUsd`, `MaxSubQuestions`, leases per role (counted from when a worker starts the step), `Pickup` (how long a step may wait in the queue), `MaxAttempts`, `LeaseRecovery`.
 - `Ai` (Agent Execution host): `Routes` map a purpose (`plan`, `extract`, `judge`, `judge-alt`, `synthesize`) to a
   provider, model and effort; `Prices` per model; `CrossProviderPairs` forces extract/judge and synthesize/judge onto
   different providers.

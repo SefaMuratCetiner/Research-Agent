@@ -22,7 +22,7 @@ public sealed class OrchestrationOptions
         new LeasePolicy(
             TimeSpan.FromSeconds(Leases.Planner), TimeSpan.FromSeconds(Leases.SubResearcher),
             TimeSpan.FromSeconds(Leases.Verifier), TimeSpan.FromSeconds(Leases.Synthesizer),
-            TimeSpan.FromSeconds(Leases.ReportChecker), Leases.MaxAttempts));
+            TimeSpan.FromSeconds(Leases.ReportChecker), Leases.MaxAttempts, TimeSpan.FromSeconds(Leases.Pickup)));
 
     public IEnumerable<string> Validate()
     {
@@ -51,6 +51,11 @@ public sealed class OrchestrationOptions
         {
             yield return "Orchestration:Leases:MaxAttempts must be between 1 and 10.";
         }
+
+        if (Leases.Pickup is < 60 or > 86400)
+        {
+            yield return "Orchestration:Leases:Pickup must be between 60 and 86400 seconds.";
+        }
     }
 
     public sealed class BudgetShares
@@ -71,5 +76,8 @@ public sealed class OrchestrationOptions
         public int Synthesizer { get; set; } = 360;
         public int ReportChecker { get; set; } = 360;
         public int MaxAttempts { get; set; } = 3;
+
+        /// <summary>How long a sent step may wait in the queue before a worker starts it.</summary>
+        public int Pickup { get; set; } = 1800;
     }
 }

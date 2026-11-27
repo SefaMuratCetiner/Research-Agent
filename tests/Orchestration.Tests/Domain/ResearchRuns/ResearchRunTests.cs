@@ -152,7 +152,7 @@ public sealed class ResearchRunTests
     {
         var run = NewRun();
         var planner = run.Advance(Guid.NewGuid, T0, Policies).Single();
-        var later = T0 + Policies.Lease.For(StepRole.Planner) + TimeSpan.FromSeconds(1);
+        var later = T0 + Policies.Lease.Pickup + TimeSpan.FromSeconds(1);
 
         var again = run.RenewExpiredLeases(later, Policies).Single();
         Assert.Equal(planner.Id, again.Id);
@@ -161,7 +161,7 @@ public sealed class ResearchRunTests
         var time = later;
         for (var attempt = 2; attempt <= Policies.Lease.MaxAttempts; attempt++)
         {
-            time += Policies.Lease.For(StepRole.Planner) + TimeSpan.FromSeconds(1);
+            time += Policies.Lease.Pickup + TimeSpan.FromSeconds(1);
             run.RenewExpiredLeases(time, Policies);
         }
 
@@ -174,11 +174,45 @@ public sealed class ResearchRunTests
     }
 
     [Fact]
+    public void A_step_waiting_in_the_queue_keeps_its_pickup_lease_until_a_worker_starts_it()
+    {
+        var run = NewRun();
+        var planner = run.Advance(Guid.NewGuid, T0, Policies).Single();
+        var role = Policies.Lease.For(StepRole.Planner);
+
+        // Longer than the planner's lease but within the pickup allowance: still waiting, not lost.
+        Assert.Empty(run.RenewExpiredLeases(T0 + role + TimeSpan.FromSeconds(1), Policies));
+
+        var started = T0 + TimeSpan.FromMinutes(10);
+        Assert.True(run.MarkStepStarted(planner.Id, 1, started, Policies).IsSuccess);
+        Assert.Equal(started + role, planner.LeaseUntil);
+        Assert.Empty(run.RenewExpiredLeases(started + role - TimeSpan.FromSeconds(1), Policies));
+
+        var again = Assert.Single(run.RenewExpiredLeases(started + role + TimeSpan.FromSeconds(1), Policies));
+        Assert.Equal(2, again.Attempt);
+
+        // A start notice from the lost attempt changes nothing.
+        var before = planner.LeaseUntil;
+        Assert.Equal(OrchestrationErrors.StaleStepResult, run.MarkStepStarted(planner.Id, 1, started + role + TimeSpan.FromMinutes(1), Policies).Error);
+        Assert.Equal(before, planner.LeaseUntil);
+    }
+
+    [Fact]
+    public void A_start_notice_for_a_settled_step_is_stale()
+    {
+        var run = NewRun();
+        var planner = run.Advance(Guid.NewGuid, T0, Policies).Single();
+        run.RecordStepFailure(planner.Id, 1, "ai.refused", Money.Zero, T0);
+
+        Assert.True(run.MarkStepStarted(planner.Id, 1, T0, Policies).IsFailure);
+    }
+
+    [Fact]
     public void A_late_result_from_an_earlier_attempt_wins_while_the_step_is_open_and_later_ones_are_stale()
     {
         var run = NewRun();
         var planner = run.Advance(Guid.NewGuid, T0, Policies).Single();
-        var later = T0 + Policies.Lease.For(StepRole.Planner) + TimeSpan.FromSeconds(1);
+        var later = T0 + Policies.Lease.Pickup + TimeSpan.FromSeconds(1);
         run.RenewExpiredLeases(later, Policies);
 
         var plan = new[] { new SubQuestion("a", ["a"]) };

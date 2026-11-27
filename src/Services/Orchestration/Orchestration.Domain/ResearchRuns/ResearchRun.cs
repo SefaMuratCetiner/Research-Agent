@@ -139,9 +139,9 @@ public sealed class ResearchRun : AggregateRoot<Guid>
         }
 
         var slice = pool / count;
-        var lease = policies.Lease.For(StepRole.SubResearcher);
+        var pickup = policies.Lease.Pickup;
         var dispatched = _plan.Take(count)
-            .Select(q => RunStep.Dispatch(newId(), StepRole.SubResearcher, slice, now, lease, q.Text, q.Queries))
+            .Select(q => RunStep.Dispatch(newId(), StepRole.SubResearcher, slice, now, pickup, q.Text, q.Queries))
             .ToList();
         foreach (var step in dispatched)
         {
@@ -183,7 +183,7 @@ public sealed class ResearchRun : AggregateRoot<Guid>
             return Finish(RunStatus.BudgetExhausted, OrchestrationErrors.BudgetExhausted.Code, now);
         }
 
-        var step = RunStep.Dispatch(stepId, role, amount, now, policies.Lease.For(role));
+        var step = RunStep.Dispatch(stepId, role, amount, now, policies.Lease.Pickup);
         AddStep(step);
         ChangeStatus(next, now);
         return [step];
@@ -312,7 +312,7 @@ public sealed class ResearchRun : AggregateRoot<Guid>
         {
             if (step.Attempt < policies.Lease.MaxAttempts)
             {
-                step.Redispatch(now, policies.Lease.For(step.Role));
+                step.Redispatch(now, policies.Lease.Pickup);
                 Raise(new StepDispatched(Id, step));
                 redispatch.Add(step);
             }
@@ -330,6 +330,30 @@ public sealed class ResearchRun : AggregateRoot<Guid>
         }
 
         return redispatch;
+    }
+
+    /// <summary>
+    /// A worker started an attempt: the step's lease now runs for its role from <paramref name="now"/>, instead of the
+    /// pickup allowance that covered the wait in the queue. A notice from an older attempt, or for a settled step, is
+    /// stale and changes nothing.
+    /// </summary>
+    public Result MarkStepStarted(Guid stepId, int attempt, DateTimeOffset now, RunPolicies policies)
+    {
+        var open = OpenStep(stepId, attempt, role: null);
+        if (open.IsFailure)
+        {
+            return open.Error;
+        }
+
+        var step = open.Value;
+        if (attempt != step.Attempt)
+        {
+            return OrchestrationErrors.StaleStepResult;
+        }
+
+        step.Start(now, policies.Lease.For(step.Role));
+        UpdatedAt = now;
+        return Result.Success();
     }
 
     public Result Cancel(DateTimeOffset now)

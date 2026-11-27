@@ -27,5 +27,5 @@ A crashed worker costs at most one lease period. The lease must be longer than a
 
 ## Fixes (2026-11-27)
 
-- Mitigated: each replica now runs up to `Prefetch` messages at once (ADR 19), so steps no longer wait behind a long SubResearcher. The lease still starts at dispatch; starting it when a worker picks the step up remains open.
+- Fixed: the lease now starts when a worker starts the attempt. A sent step gets only a pickup allowance (`Orchestration:Leases:Pickup`, 30 minutes) while it waits in the queue. When a step command arrives, Agent Execution first runs the `StartStep` use case in its own scope, which queues `AgentStepStartedV1` through the normal outbox and commits at once; the delivery's inbox row stays with the step itself, so a crash mid-step still redelivers it. Orchestration then sets the lease to its own clock plus the role's lease. A redelivery starts the lease again; a notice from an older attempt or for a settled step is ignored. Each replica also runs up to `Prefetch` messages at once (ADR 19).
 - Fixed: all attempts and redeliveries of a step share one budget row in `step_budgets` (`PostgresStepBudgetLedger`). Reservations are atomic updates, the first attempt to report closes the step and is charged spent plus reserved across all attempts, and later attempts stop. Tested in `MessagingHardeningTests` with 20 parallel reservations.

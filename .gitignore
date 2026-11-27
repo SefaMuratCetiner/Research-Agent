@@ -5,3 +5,5 @@ obj/
 .idea/
 TestResults/
 appsettings.Development.local.json
+# Local Elasticsearch certificates created by the AppHost.
+.certs/

@@ -40,9 +40,10 @@ public sealed class RunStep : Entity<Guid>
     /// <summary>What the step still holds against the budget: its reservation while open, nothing once settled.</summary>
     public Money OpenReservation => IsOpen ? Reserved : Money.Zero;
 
-    internal static RunStep Dispatch(Guid id, StepRole role, Money reserved, DateTimeOffset now, TimeSpan lease,
+    /// <summary>Sends a new step. Until a worker reports that it started, the lease only covers the wait in the queue.</summary>
+    internal static RunStep Dispatch(Guid id, StepRole role, Money reserved, DateTimeOffset now, TimeSpan pickup,
         string? subQuestion = null, IReadOnlyList<string>? queries = null) =>
-        new(id, role, StepStatus.Dispatched, 1, subQuestion, queries ?? [], reserved, Money.Zero, now, now + lease, null, null);
+        new(id, role, StepStatus.Dispatched, 1, subQuestion, queries ?? [], reserved, Money.Zero, now, now + pickup, null, null);
 
     public static RunStep Rehydrate(Guid id, StepRole role, StepStatus status, int attempt, string? subQuestion,
         IReadOnlyList<string> queries, Money reserved, Money charged, DateTimeOffset dispatchedAt, DateTimeOffset leaseUntil,
@@ -64,10 +65,13 @@ public sealed class RunStep : Entity<Guid>
         CompletedAt = now;
     }
 
-    internal void Redispatch(DateTimeOffset now, TimeSpan lease)
+    internal void Redispatch(DateTimeOffset now, TimeSpan pickup)
     {
         Attempt++;
         DispatchedAt = now;
-        LeaseUntil = now + lease;
+        LeaseUntil = now + pickup;
     }
+
+    /// <summary>A worker started the current attempt: the role's lease runs from now. A redelivery starts it again.</summary>
+    internal void Start(DateTimeOffset now, TimeSpan lease) => LeaseUntil = now + lease;
 }

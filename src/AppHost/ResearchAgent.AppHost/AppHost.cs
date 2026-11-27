@@ -1,3 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using ResearchAgent.AppHost.Elasticsearch;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 // Secrets. Set them once with:
@@ -24,19 +28,43 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq")
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
-var elasticsearch = builder.AddElasticsearch("elasticsearch")
-    .WithDataVolume()
-    .WithLifetime(ContainerLifetime.Persistent);
+// Elasticsearch serves HTTPS only, with a certificate from a local authority created on the first run (see
+// ElasticsearchCertificates). The collector and the health check trust that authority and nothing else.
+var elasticCertificates = ElasticsearchCertificates.EnsureCreated(
+    Path.Combine(builder.AppHostDirectory, ".certs", "elasticsearch"), DateTimeOffset.UtcNow);
+var elasticPassword = ParameterResourceBuilderExtensions.CreateDefaultPasswordParameter(builder, "elasticsearch-password", special: false);
+var elasticsearch = builder.AddContainer("elasticsearch", "docker.io/library/elasticsearch", "8.17.3")
+    .WithHttpsEndpoint(targetPort: 9200, name: "https")
+    .WithEnvironment("discovery.type", "single-node")
+    .WithEnvironment("xpack.security.enabled", "true")
+    .WithEnvironment("xpack.security.http.ssl.enabled", "true")
+    .WithEnvironment("xpack.security.http.ssl.key", "certs/" + ElasticsearchCertificates.KeyFile)
+    .WithEnvironment("xpack.security.http.ssl.certificate", "certs/" + ElasticsearchCertificates.CertificateFile)
+    .WithEnvironment("xpack.security.http.ssl.certificate_authorities", "certs/" + ElasticsearchCertificates.CaFile)
+    .WithEnvironment("ES_JAVA_OPTS", "-Xms512m -Xmx512m")
+    .WithEnvironment("ELASTIC_PASSWORD", elasticPassword)
+    .WithBindMount(elasticCertificates.Directory, "/usr/share/elasticsearch/config/certs", isReadOnly: true)
+    .WithVolume("researchagent-elasticsearch-data", "/usr/share/elasticsearch/data")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithHealthCheck(ElasticsearchTlsHealthCheck.Name);
+var elasticEndpoint = elasticsearch.GetEndpoint("https");
+builder.Services.AddHealthChecks().Add(new HealthCheckRegistration(
+    ElasticsearchTlsHealthCheck.Name,
+    _ => new ElasticsearchTlsHealthCheck(() => elasticEndpoint.Url, elasticPassword.GetValueAsync, elasticCertificates),
+    failureStatus: null,
+    tags: null));
 
 var telemetry = builder.AddProject<Projects.Telemetry_Host>("telemetry-ingest")
     .WithReference(telemetryDb).WaitFor(telemetryDb);
 
-// The collector fans telemetry out: logs and traces to Elasticsearch, OTLP JSON to the ingest service.
+// The collector fans telemetry out: logs, traces and metrics to Elasticsearch over HTTPS, OTLP JSON to the ingest
+// service.
 var collector = builder.AddContainer("otel-collector", "otel/opentelemetry-collector-contrib", "0.115.0")
     .WithBindMount("otel-collector.yaml", "/etc/otelcol-contrib/config.yaml", isReadOnly: true)
+    .WithBindMount(elasticCertificates.CaPath, "/etc/otelcol-contrib/elasticsearch-ca.crt", isReadOnly: true)
     .WithHttpEndpoint(targetPort: 4318, name: "otlp-http")
-    .WithEnvironment("ELASTIC_ENDPOINT", elasticsearch.GetEndpoint("http"))
-    .WithEnvironment("ELASTIC_PASSWORD", elasticsearch.Resource.PasswordParameter)
+    .WithEnvironment("ELASTIC_ENDPOINT", elasticEndpoint)
+    .WithEnvironment("ELASTIC_PASSWORD", elasticPassword)
     .WithEnvironment("TELEMETRY_INGEST_ENDPOINT", telemetry.GetEndpoint("http"))
     .WaitFor(elasticsearch)
     .WaitFor(telemetry);

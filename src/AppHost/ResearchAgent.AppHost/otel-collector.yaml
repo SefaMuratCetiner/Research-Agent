@@ -22,10 +22,13 @@ processors:
     timeout: 2s
 
 exporters:
-  # Application logs, traces and metrics to Elasticsearch. Plain HTTP is acceptable only on the local network the
-  # AppHost creates; a shared deployment must use https and a CA (tls: ca_file).
+  # Application logs, traces and metrics to Elasticsearch, over HTTPS only. The server certificate must chain to the
+  # local authority the AppHost created; the system's trusted roots are not used.
   elasticsearch:
     endpoints: ["${env:ELASTIC_ENDPOINT}"]
+    tls:
+      ca_file: /etc/otelcol-contrib/elasticsearch-ca.crt
+      insecure_skip_verify: false
     user: elastic
     password: "${env:ELASTIC_PASSWORD}"
     logs_index: researchagent-logs

@@ -52,7 +52,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IOutbox>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IDbSession>(sp => sp.GetRequiredService<UnitOfWork>());
-        services.AddScoped<IInboxRecorder>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddHealthChecks().AddCheck<PostgresHealthCheck>(PostgresHealthCheck.Name, tags: ["ready"], timeout: TimeSpan.FromSeconds(2));
         return services;
     }
