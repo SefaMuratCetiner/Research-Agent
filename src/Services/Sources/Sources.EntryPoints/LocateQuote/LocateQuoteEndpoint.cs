@@ -5,8 +5,9 @@ using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.Web;
 using Sources.Application.LocateQuote;
+using Sources.EntryPoints.Common;
 
-namespace Sources.EntryPoints;
+namespace Sources.EntryPoints.LocateQuote;
 
 /// <summary>POST /snapshots/{id}/locate: where a quote occurs in the stored text.</summary>
 public sealed class LocateQuoteEndpoint : IEndpoint<SnapshotsGroup>

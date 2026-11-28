@@ -3,8 +3,8 @@ using ResearchAgent.Web;
 
 namespace Sources.EntryPoints;
 
-public static class SourcesEndpoints
+public static class EntryPointsModule
 {
     public static IServiceCollection AddSourcesEntryPoints(this IServiceCollection services) =>
-        services.AddEndpoints(typeof(SourcesEndpoints).Assembly);
+        services.AddEndpoints(typeof(EntryPointsModule).Assembly);
 }

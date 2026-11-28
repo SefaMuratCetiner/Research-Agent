@@ -10,11 +10,11 @@ using ResearchAgent.Web;
 
 namespace Provenance.EntryPoints;
 
-public static class ProvenanceEntryPoints
+public static class EntryPointsModule
 {
     /// <summary>Every event that matters for audit: run lifecycle, step results, captured sources, each priced call and operator replays.</summary>
     public static IServiceCollection AddProvenanceEntryPoints(this IServiceCollection services) => services
-        .AddEndpoints(typeof(ProvenanceEntryPoints).Assembly)
+        .AddEndpoints(typeof(EntryPointsModule).Assembly)
         .AddMessageHandler<ResearchRunStartedV1, LedgerConsumer<ResearchRunStartedV1>>()
         .AddMessageHandler<ResearchRunCompletedV1, LedgerConsumer<ResearchRunCompletedV1>>()
         .AddMessageHandler<AgentStepCompletedV1, LedgerConsumer<AgentStepCompletedV1>>()

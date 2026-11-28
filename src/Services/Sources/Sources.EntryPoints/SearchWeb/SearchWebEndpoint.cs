@@ -6,7 +6,7 @@ using ResearchAgent.Contracts.Sources;
 using ResearchAgent.Web;
 using Sources.Application.SearchWeb;
 
-namespace Sources.EntryPoints;
+namespace Sources.EntryPoints.SearchWeb;
 
 /// <summary>POST /search: a web search through the configured provider.</summary>
 public sealed class SearchWebEndpoint : IEndpoint

@@ -5,8 +5,9 @@ using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.Web;
 using Sources.Application.CaptureSnapshot;
+using Sources.EntryPoints.Common;
 
-namespace Sources.EntryPoints;
+namespace Sources.EntryPoints.CaptureSnapshot;
 
 /// <summary>POST /snapshots: fetch a page and keep its text.</summary>
 public sealed class CaptureSnapshotEndpoint : IEndpoint<SnapshotsGroup>

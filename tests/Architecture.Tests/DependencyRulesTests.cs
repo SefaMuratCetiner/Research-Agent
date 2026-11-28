@@ -79,6 +79,36 @@ public sealed class DependencyRulesTests
         Assert.True(result.IsSuccessful, Describe(result));
     }
 
+    public static TheoryData<string> Services()
+    {
+        var data = new TheoryData<string>();
+        foreach (var service in _services)
+        {
+            data.Add(service);
+        }
+
+        return data;
+    }
+
+    /// <summary>
+    /// Presentation is a thin driving adapter: it sends use cases and maps their results. It never sees the domain
+    /// (domain types never cross a transport) and never reaches data access or vendor SDKs itself.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Services))]
+    public void Presentation_sees_neither_the_domain_nor_data_access(string service)
+    {
+        if (TryLoad($"{service}.EntryPoints") is not { } loaded)
+        {
+            return; // The service has no presentation ring.
+        }
+
+        var result = Types.InAssembly(loaded).ShouldNot()
+            .HaveDependencyOnAny($"{service}.Domain", "Npgsql", "Dapper", "Pgvector", "ResearchAgent.Persistence", "Anthropic", "OpenAI", "AngleSharp")
+            .GetResult();
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
     public static TheoryData<string, string> ServicePairs()
     {
         var data = new TheoryData<string, string>();

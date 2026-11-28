@@ -4,8 +4,9 @@ using Microsoft.AspNetCore.Routing;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Web;
 using Sources.Application.GetSnapshot;
+using Sources.EntryPoints.Common;
 
-namespace Sources.EntryPoints;
+namespace Sources.EntryPoints.GetSnapshot;
 
 /// <summary>GET /snapshots/{id}.</summary>
 public sealed class GetSnapshotEndpoint : IEndpoint<SnapshotsGroup>

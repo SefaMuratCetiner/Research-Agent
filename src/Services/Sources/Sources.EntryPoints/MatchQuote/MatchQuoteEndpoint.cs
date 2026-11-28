@@ -5,8 +5,9 @@ using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.Web;
 using Sources.Application.MatchQuote;
+using Sources.EntryPoints.Common;
 
-namespace Sources.EntryPoints;
+namespace Sources.EntryPoints.MatchQuote;
 
 /// <summary>POST /snapshots/{id}/match: whether the stored text at the offsets is the quote.</summary>
 public sealed class MatchQuoteEndpoint : IEndpoint<SnapshotsGroup>

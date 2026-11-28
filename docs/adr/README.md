@@ -27,5 +27,6 @@ Copied from the architecture document (https://claude.ai/artifact/Ht55Gxz2cDEhCU
 - [23. Log and trace aggregation through an OpenTelemetry Collector](0023-log-aggregation-through-a-collector.md)
 - [24. Liveness and readiness endpoints in every service](0024-health-check-endpoints.md)
 - [25. A strict build baseline from the dotnet-solution-setup skill](0025-strict-build-baseline.md)
+- [26. Application architecture review against the application-architecture skill](0026-application-architecture-review.md)
 
 Records 13 to 24 name the microservice patterns in use. Each ends with a dated review of the code against the decision; ADR 3 and ADR 10 have one too.
