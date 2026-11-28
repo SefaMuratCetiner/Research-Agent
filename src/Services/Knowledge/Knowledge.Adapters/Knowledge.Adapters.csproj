@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Adapter ring: Postgres with pgvector (HNSW) and tsvector (GIN) for the knowledge store. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Knowledge.Application\Knowledge.Application.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Persistence\ResearchAgent.Persistence.csproj" />

@@ -1,5 +1,5 @@
 using ResearchAgent.Ai.Abstractions.Budget;
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Ai.Prices;

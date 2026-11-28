@@ -1,7 +1,7 @@
+using AgentExecution.Application.Common;
 using AgentExecution.Application.ExecuteStep;
-using AgentExecution.Application.Shared;
 using AgentExecution.Tests.Fakes;
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Contracts.Steps;
 using ResearchAgent.SharedKernel;
 

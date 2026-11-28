@@ -1,6 +1,8 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.6.5">
   <!-- Local orchestration of every container and service. Secrets come from parameters (user secrets), never from files. -->
   <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
     <OutputType>Exe</OutputType>
     <UserSecretsId>researchagentv4-apphost</UserSecretsId>
     <!-- The Aspire CLI bundle is optional; the AppHost runs with dotnet run. -->

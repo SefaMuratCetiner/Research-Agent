@@ -10,8 +10,8 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using ResearchAgent.Application.Abstractions.Callers;
 using ResearchAgent.Application.Abstractions.Correlation;
-using ResearchAgent.Contracts.Shared;
 using ResearchAgent.Application.Abstractions.MessageHandling;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Persistence;
 
 namespace ResearchAgent.Messaging;

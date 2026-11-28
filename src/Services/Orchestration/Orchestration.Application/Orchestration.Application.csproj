@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Application ring: use cases, ports, behaviours. References domain and shared kernel only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Orchestration.Domain\Orchestration.Domain.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />

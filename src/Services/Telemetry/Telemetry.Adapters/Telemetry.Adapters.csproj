@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Telemetry adapters: the Postgres store for request/response and error records, and its schema scripts. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Telemetry.Application\Telemetry.Application.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Persistence\ResearchAgent.Persistence.csproj" />

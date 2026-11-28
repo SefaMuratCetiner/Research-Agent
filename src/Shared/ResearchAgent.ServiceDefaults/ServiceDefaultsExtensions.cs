@@ -11,7 +11,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
-namespace Microsoft.Extensions.Hosting;
+namespace ResearchAgent.ServiceDefaults;
 
 /// <summary>
 /// Defaults every service shares: OpenTelemetry traces, metrics and logs over OTLP, health checks, service discovery,

@@ -1,8 +1,8 @@
-using Provenance.Application.Shared;
+using Provenance.Application.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Contracts.Operations;
 using ResearchAgent.Contracts.Runs;
-using ResearchAgent.Contracts.Shared;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.Contracts.Steps;
 using ResearchAgent.Contracts.Usage;

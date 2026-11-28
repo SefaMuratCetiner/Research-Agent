@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Ports for model access, in plain .NET types. Cores reference this; provider SDKs stay in ResearchAgent.Ai. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ResearchAgent.SharedKernel\ResearchAgent.SharedKernel.csproj" />
   </ItemGroup>

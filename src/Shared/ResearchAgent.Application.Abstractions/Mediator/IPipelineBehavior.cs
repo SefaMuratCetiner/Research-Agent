@@ -7,5 +7,5 @@ public interface IPipelineBehavior<in TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken);
+    Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> nextStep, CancellationToken cancellationToken);
 }

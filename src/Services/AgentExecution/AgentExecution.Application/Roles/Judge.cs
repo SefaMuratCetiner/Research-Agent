@@ -1,6 +1,6 @@
 using System.Text;
-using AgentExecution.Application.Shared;
-using ResearchAgent.Ai.Abstractions.Shared;
+using AgentExecution.Application.Common;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.SharedKernel;
 

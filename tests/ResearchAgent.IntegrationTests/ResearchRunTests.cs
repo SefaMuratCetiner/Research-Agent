@@ -10,7 +10,7 @@ namespace ResearchAgent.IntegrationTests;
 [Collection(nameof(SystemCollection))]
 public sealed class ResearchRunTests(SystemFixture system)
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private async Task<Guid> StartAsync(string question, decimal budget = 0.50m, string? key = null)
@@ -23,7 +23,7 @@ public sealed class ResearchRunTests(SystemFixture system)
 
         using var response = await system.Api.SendAsync(request, Ct);
         Assert.True(response.StatusCode is HttpStatusCode.Accepted or HttpStatusCode.OK, await response.Content.ReadAsStringAsync(Ct));
-        return (await response.Content.ReadFromJsonAsync<JsonElement>(Json, Ct)).GetProperty("runId").GetGuid();
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(_json, Ct)).GetProperty("runId").GetGuid();
     }
 
     private async Task<JsonElement> WaitForEndAsync(Guid runId, TimeSpan? timeout = null)
@@ -31,7 +31,7 @@ public sealed class ResearchRunTests(SystemFixture system)
         var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(90));
         while (true)
         {
-            var status = await system.Api.GetFromJsonAsync<JsonElement>($"/research-runs/{runId}", Json, Ct);
+            var status = await system.Api.GetFromJsonAsync<JsonElement>($"/research-runs/{runId}", _json, Ct);
             if (status.GetProperty("completedAt").ValueKind != JsonValueKind.Null)
             {
                 return status;
@@ -61,7 +61,7 @@ public sealed class ResearchRunTests(SystemFixture system)
         Assert.Equal("completed", status.GetProperty("status").GetString());
         Assert.True(status.GetProperty("spentUsd").GetDecimal() <= 0.40m);
 
-        var report = (await system.Api.GetFromJsonAsync<ReportV1>($"/research-runs/{runId}/report", Json, Ct))!;
+        var report = (await system.Api.GetFromJsonAsync<ReportV1>($"/research-runs/{runId}/report", _json, Ct))!;
         var sentences = report.Sections.SelectMany(s => s.Sentences).ToList();
         Assert.DoesNotContain(sentences, s => s.Text.StartsWith("Overreach", StringComparison.Ordinal)); // Removed by the check.
         Assert.All(sentences.Where(s => s.FindingIds.Count > 0), s => Assert.Equal(SentenceChecks.Supported, s.CheckStatus));
@@ -74,12 +74,12 @@ public sealed class ResearchRunTests(SystemFixture system)
 
         foreach (var citation in report.Citations)
         {
-            var snapshot = (await system.Sources.GetFromJsonAsync<SnapshotResponse>($"/snapshots/{citation.SnapshotId}", Json, Ct))!;
+            var snapshot = (await system.Sources.GetFromJsonAsync<SnapshotResponse>($"/snapshots/{citation.SnapshotId}", _json, Ct))!;
             Assert.Equal(citation.Quote, snapshot.Text[citation.StartOffset..citation.EndOffset]);
             Assert.Equal(citation.ContentHash, snapshot.ContentHash);
             using var match = await system.Sources.PostAsJsonAsync($"/snapshots/{citation.SnapshotId}/match",
                 new QuoteMatchRequest(citation.Quote, citation.StartOffset, citation.EndOffset), Ct);
-            Assert.True((await match.Content.ReadFromJsonAsync<QuoteMatchResponse>(Json, Ct))!.Matched);
+            Assert.True((await match.Content.ReadFromJsonAsync<QuoteMatchResponse>(_json, Ct))!.Matched);
         }
 
         // The same idempotency key returns the same run instead of starting (and paying for) another.
@@ -122,12 +122,12 @@ public sealed class ResearchRunTests(SystemFixture system)
     {
         var firstId = await StartAsync("What is new in Widget 10 features?");
         await WaitForEndAsync(firstId);
-        var first = (await system.Api.GetFromJsonAsync<ReportV1>($"/research-runs/{firstId}/report", Json, Ct))!;
+        var first = (await system.Api.GetFromJsonAsync<ReportV1>($"/research-runs/{firstId}/report", _json, Ct))!;
         await WaitUntilAsync(async () => (await system.Knowledge.GetAsync($"/reports/{firstId}", Ct)).IsSuccessStatusCode, "archive");
 
         var secondId = await StartAsync("What is new in Widget 10 features?");
         await WaitForEndAsync(secondId);
-        var second = (await system.Api.GetFromJsonAsync<ReportV1>($"/research-runs/{secondId}/report", Json, Ct))!;
+        var second = (await system.Api.GetFromJsonAsync<ReportV1>($"/research-runs/{secondId}/report", _json, Ct))!;
 
         Assert.NotEmpty(first.Citations.Select(c => c.FindingId).Intersect(second.Citations.Select(c => c.FindingId)));
     }

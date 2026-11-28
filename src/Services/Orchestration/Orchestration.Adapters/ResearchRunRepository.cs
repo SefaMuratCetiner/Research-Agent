@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Dapper;
-using Orchestration.Application.Shared;
+using Orchestration.Application.Common;
+using Orchestration.Domain.Common;
 using Orchestration.Domain.ResearchRuns;
-using Orchestration.Domain.Shared;
 using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
 
@@ -14,7 +14,7 @@ namespace Orchestration.Adapters;
 /// </summary>
 public sealed class ResearchRunRepository(IDbSession session) : IResearchRunRepository
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
     private sealed class RunRow
     {
@@ -109,13 +109,13 @@ public sealed class ResearchRunRepository(IDbSession session) : IResearchRunRepo
             FROM findings WHERE run_id = @Id ORDER BY retrieved_at, id
             """, new { run.Id }, transaction, cancellationToken: ct));
 
-        var plan = JsonSerializer.Deserialize<List<PlanItem>>(run.Plan, Json) ?? [];
+        var plan = JsonSerializer.Deserialize<List<PlanItem>>(run.Plan, _json) ?? [];
         return ResearchRun.Rehydrate(
             run.Id, run.Version, run.Question, Money.FromUsd(run.BudgetUsd), run.IdempotencyKey,
             Enum.Parse<RunStatus>(run.Status), run.CreatedAt, run.UpdatedAt, run.CompletedAt, run.FailureCode, run.Report,
             plan.Select(p => new SubQuestion(p.Text, p.Queries)),
             steps.Select(s => RunStep.Rehydrate(s.Id, Enum.Parse<StepRole>(s.Role), Enum.Parse<StepStatus>(s.Status),
-                s.Attempt, s.SubQuestion, JsonSerializer.Deserialize<List<string>>(s.Queries, Json) ?? [],
+                s.Attempt, s.SubQuestion, JsonSerializer.Deserialize<List<string>>(s.Queries, _json) ?? [],
                 Money.FromUsd(s.ReservedUsd), Money.FromUsd(s.ChargedUsd), s.DispatchedAt, s.LeaseUntil, s.CompletedAt, s.ErrorCode)),
             findings.Select(f => new Finding(f.Id, f.StepId, f.Claim, f.Quote, f.SnapshotId, f.StartOffset, f.EndOffset,
                 f.Url, f.Title, f.RetrievedAt, f.ContentHash, f.ExtractedBy,
@@ -139,7 +139,7 @@ public sealed class ResearchRunRepository(IDbSession session) : IResearchRunRepo
             run.CompletedAt,
             run.FailureCode,
             Report = run.ReportJson,
-            Plan = JsonSerializer.Serialize(run.Plan.Select(p => new PlanItem(p.Text, p.Queries)), Json),
+            Plan = JsonSerializer.Serialize(run.Plan.Select(p => new PlanItem(p.Text, p.Queries)), _json),
             run.Version,
         };
 
@@ -189,7 +189,7 @@ public sealed class ResearchRunRepository(IDbSession session) : IResearchRunRepo
                     Status = step.Status.ToString(),
                     step.Attempt,
                     step.SubQuestion,
-                    Queries = JsonSerializer.Serialize(step.Queries, Json),
+                    Queries = JsonSerializer.Serialize(step.Queries, _json),
                     ReservedUsd = step.Reserved.Usd,
                     ChargedUsd = step.Charged.Usd,
                     step.DispatchedAt,

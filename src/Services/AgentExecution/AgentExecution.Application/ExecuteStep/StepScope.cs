@@ -1,6 +1,6 @@
-using AgentExecution.Application.Shared;
+using AgentExecution.Application.Common;
 using ResearchAgent.Ai.Abstractions.Budget;
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Application.ExecuteStep;

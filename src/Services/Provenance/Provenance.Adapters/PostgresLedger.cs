@@ -1,7 +1,7 @@
 using Dapper;
 using Npgsql;
-using Provenance.Application.Shared;
-using ResearchAgent.Contracts.Shared;
+using Provenance.Application.Common;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Persistence;
 
 namespace Provenance.Adapters;
@@ -30,8 +30,15 @@ public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession sessi
             """,
             new
             {
-                MessageId = messageId, RunId = runId, Type = MessageSerializer.TypeName(message), Payload = MessageSerializer.Serialize(message), Now = now,
-                audit.TraceId, audit.CorrelationId, audit.Actor, audit.Outcome,
+                MessageId = messageId,
+                RunId = runId,
+                Type = MessageSerializer.TypeName(message),
+                Payload = MessageSerializer.Serialize(message),
+                Now = now,
+                audit.TraceId,
+                audit.CorrelationId,
+                audit.Actor,
+                audit.Outcome,
             },
             transaction, cancellationToken: cancellationToken));
     }
@@ -58,12 +65,12 @@ public sealed class PostgresLedger(NpgsqlDataSource dataSource, IDbSession sessi
         return new RunCosts(runId, lines.Sum(l => l.CostUsd), lines);
     }
 
-    public async Task<IReadOnlyList<CostLine>> CostsBetweenAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<CostLine>> CostsBetweenAsync(DateTimeOffset since, DateTimeOffset until, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         return (await connection.QueryAsync<CostRow>(new CommandDefinition(
             CostSelect + " WHERE type = 'TokenUsageRecordedV1' AND recorded_at >= @From AND recorded_at < @To GROUP BY 1, 2, 3 ORDER BY 9 DESC",
-            new { From = from, To = to }, cancellationToken: cancellationToken))).Select(ToLine).ToList();
+            new { From = since, To = until }, cancellationToken: cancellationToken))).Select(ToLine).ToList();
     }
 
     private static CostLine ToLine(CostRow r) =>

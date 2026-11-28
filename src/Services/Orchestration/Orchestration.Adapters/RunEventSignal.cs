@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
-using Orchestration.Application.Shared;
+using Orchestration.Application.Common;
 
 namespace Orchestration.Adapters;
 

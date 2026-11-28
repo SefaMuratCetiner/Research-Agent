@@ -3,19 +3,19 @@ using System.Reflection;
 namespace ResearchAgent.SharedKernel;
 
 /// <summary>
-/// Collects the <see cref="Error"/> constants declared as public static fields or properties on error classes and
+/// Collects the <see cref="AppError"/> constants declared as public static fields or properties on error classes and
 /// checks at startup that each code is unique and prefixed by its module.
 /// </summary>
 public static class ErrorCatalog
 {
-    public static IReadOnlyList<Error> Collect(params Type[] errorClasses) =>
+    public static IReadOnlyList<AppError> Collect(params Type[] errorClasses) =>
         errorClasses
             .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.Static)
-                .Where(f => f.FieldType == typeof(Error))
-                .Select(f => (Error)f.GetValue(null)!)
+                .Where(f => f.FieldType == typeof(AppError))
+                .Select(f => (AppError)f.GetValue(null)!)
                 .Concat(t.GetProperties(BindingFlags.Public | BindingFlags.Static)
-                    .Where(p => p.PropertyType == typeof(Error))
-                    .Select(p => (Error)p.GetValue(null)!)))
+                    .Where(p => p.PropertyType == typeof(AppError))
+                    .Select(p => (AppError)p.GetValue(null)!)))
             .ToList();
 
     /// <summary>Throws when a code repeats across catalogs or does not start with its catalog's prefix.</summary>
@@ -36,7 +36,7 @@ public static class ErrorCatalog
     }
 
     /// <summary>Throws when a code repeats or lacks a <c>module.</c> prefix. Call it while the host starts.</summary>
-    public static void EnsureValid(IEnumerable<Error> errors)
+    public static void EnsureValid(IEnumerable<AppError> errors)
     {
         var problems = new List<string>();
         foreach (var group in errors.GroupBy(e => e.Code))

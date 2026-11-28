@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Dapper;
-using Knowledge.Application.Shared;
+using Knowledge.Application.Common;
 using Npgsql;
 using Pgvector;
 using ResearchAgent.Contracts.Knowledge;
@@ -16,7 +16,7 @@ public sealed partial class KnowledgeStore(NpgsqlDataSource dataSource, IDbSessi
     internal const int RrfK = 60;
     internal const int CandidatesPerRanking = 50;
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
     private const string FindingColumns =
         """
@@ -36,8 +36,18 @@ public sealed partial class KnowledgeStore(NpgsqlDataSource dataSource, IDbSessi
                 VALUES (@RunId, @Question, @Status, @Title, @Summary, @Report::jsonb, @SpentUsd, @CompletedAt, @Now)
                 ON CONFLICT (run_id) DO NOTHING
                 """,
-                new { report.RunId, report.Question, report.Status, report.Title, report.Summary, Report = JsonSerializer.Serialize(report.Report, Json),
-                    report.SpentUsd, report.CompletedAt, Now = now },
+                new
+                {
+                    report.RunId,
+                    report.Question,
+                    report.Status,
+                    report.Title,
+                    report.Summary,
+                    Report = JsonSerializer.Serialize(report.Report, _json),
+                    report.SpentUsd,
+                    report.CompletedAt,
+                    Now = now
+                },
                 transaction, cancellationToken: cancellationToken));
         }
 
@@ -51,8 +61,22 @@ public sealed partial class KnowledgeStore(NpgsqlDataSource dataSource, IDbSessi
                     @ContentHash, @ExtractedByProvider, @Now)
                 ON CONFLICT (finding_id) DO NOTHING
                 """,
-                new { f.FindingId, RunId = runId, f.Claim, f.Quote, f.SnapshotId, f.StartOffset, f.EndOffset, f.Url, f.Title, f.RetrievedAt,
-                    f.ContentHash, f.ExtractedByProvider, Now = now },
+                new
+                {
+                    f.FindingId,
+                    RunId = runId,
+                    f.Claim,
+                    f.Quote,
+                    f.SnapshotId,
+                    f.StartOffset,
+                    f.EndOffset,
+                    f.Url,
+                    f.Title,
+                    f.RetrievedAt,
+                    f.ContentHash,
+                    f.ExtractedByProvider,
+                    Now = now
+                },
                 transaction, cancellationToken: cancellationToken));
         }
     }
@@ -116,7 +140,7 @@ public sealed partial class KnowledgeStore(NpgsqlDataSource dataSource, IDbSessi
         return row is null
             ? null
             : new ArchivedReport(row.RunId, row.Question, row.Status, row.Title, row.Summary,
-                JsonSerializer.Deserialize<ReportV1>(row.Report, Json)!, row.SpentUsd, row.CompletedAt);
+                JsonSerializer.Deserialize<ReportV1>(row.Report, _json)!, row.SpentUsd, row.CompletedAt);
     }
 
     public async Task<IReadOnlyList<ReportSummary>> ListReportsAsync(int limit, CancellationToken cancellationToken)

@@ -1,7 +1,7 @@
 using System.Diagnostics;
+using AgentExecution.Application.Common;
 using AgentExecution.Application.ExecuteStep;
 using AgentExecution.Application.Roles;
-using AgentExecution.Application.Shared;
 using ResearchAgent.Application.Abstractions.Pipeline;
 using ResearchAgent.Contracts.Steps;
 

@@ -1,7 +1,7 @@
 using Provenance.Application.RecordMessage;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Application.Abstractions.MessageHandling;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.SharedKernel;
 
 namespace Provenance.EntryPoints.RecordMessage;

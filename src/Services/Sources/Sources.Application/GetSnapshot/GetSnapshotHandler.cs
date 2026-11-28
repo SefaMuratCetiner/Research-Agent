@@ -1,7 +1,7 @@
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Application.GetSnapshot;
 

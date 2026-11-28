@@ -1,7 +1,7 @@
 using Dapper;
 using Npgsql;
 using ResearchAgent.Persistence;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Adapters;
 

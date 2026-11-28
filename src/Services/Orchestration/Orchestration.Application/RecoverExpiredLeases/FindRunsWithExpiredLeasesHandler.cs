@@ -1,4 +1,4 @@
-using Orchestration.Application.Shared;
+using Orchestration.Application.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.SharedKernel;
 

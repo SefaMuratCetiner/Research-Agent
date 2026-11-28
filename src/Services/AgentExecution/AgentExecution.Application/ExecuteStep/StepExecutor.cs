@@ -1,9 +1,9 @@
+using AgentExecution.Application.Common;
 using AgentExecution.Application.Roles;
-using AgentExecution.Application.Shared;
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Application.Abstractions.Transactions;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Contracts.Steps;
 using ResearchAgent.Contracts.Usage;
 using ResearchAgent.SharedKernel;
@@ -40,7 +40,7 @@ public sealed class StepExecutor(StepScope scope, UsageCollector usage, IOutbox 
         if (result.IsFailure && Transient.Contains(result.Error.Code) && !lastDelivery)
         {
             // The step stays open: the next delivery continues with what is left of the same budget.
-            return result.Error.Type == ErrorType.Unexpected ? result.Error : Error.Unexpected(result.Error.Code, result.Error.Message);
+            return result.Error.Type == ErrorType.Unexpected ? result.Error : AppError.Unexpected(result.Error.Code, result.Error.Message);
         }
 
         var records = usage.Records;

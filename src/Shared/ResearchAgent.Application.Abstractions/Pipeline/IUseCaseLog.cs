@@ -8,5 +8,5 @@ namespace ResearchAgent.Application.Abstractions.Pipeline;
 /// </summary>
 public interface IUseCaseLog
 {
-    void Failed(string request, Error error, TimeSpan elapsed, Guid? correlationId);
+    void Failed(string request, AppError failure, TimeSpan elapsed, Guid? correlationId);
 }

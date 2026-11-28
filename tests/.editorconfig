@@ -1,0 +1,6 @@
+# Rules relaxed for test projects only, each with the reason.
+[*.cs]
+# CA1707: test names use underscores (Method_State_Result) for readability.
+dotnet_diagnostic.CA1707.severity = none
+# CA1515: test classes must be public for the test runner to find them.
+dotnet_diagnostic.CA1515.severity = none

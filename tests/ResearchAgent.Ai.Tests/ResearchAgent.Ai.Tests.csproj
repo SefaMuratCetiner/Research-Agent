@@ -1,4 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- ResearchAgent.Ai.Tests: unit tests for the model providers and the text generation pipeline. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shared\ResearchAgent.Ai\ResearchAgent.Ai.csproj" />
   </ItemGroup>

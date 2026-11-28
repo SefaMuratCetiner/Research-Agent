@@ -7,12 +7,12 @@ namespace ResearchAgent.Application.Abstractions.Tests.Pipeline;
 
 public sealed class ValidationBehaviorTests
 {
-    private static readonly UseCaseOptions Options = new(new ActivitySource("Tests"), SampleErrors.InvalidRequest);
+    private static readonly UseCaseOptions _options = new(new ActivitySource("Tests"), SampleErrors.InvalidRequest);
 
     [Fact]
     public async Task An_invalid_request_returns_the_catalogued_error_without_running_the_handler()
     {
-        var behavior = new ValidationBehavior<SampleCommand, Result>([new SampleCommandValidator()], Options);
+        var behavior = new ValidationBehavior<SampleCommand, Result>([new SampleCommandValidator()], _options);
         var ran = false;
 
         var result = await behavior.Handle(new SampleCommand(" "), () =>
@@ -29,7 +29,7 @@ public sealed class ValidationBehaviorTests
     [Fact]
     public async Task A_valid_request_runs_the_handler()
     {
-        var behavior = new ValidationBehavior<SampleCommand, Result>([new SampleCommandValidator()], Options);
+        var behavior = new ValidationBehavior<SampleCommand, Result>([new SampleCommandValidator()], _options);
 
         var result = await behavior.Handle(new SampleCommand("ok"), () => Task.FromResult(Result.Success()), TestContext.Current.CancellationToken);
 

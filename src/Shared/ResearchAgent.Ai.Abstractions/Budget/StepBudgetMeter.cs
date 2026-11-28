@@ -1,4 +1,4 @@
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Ai.Abstractions.Budget;

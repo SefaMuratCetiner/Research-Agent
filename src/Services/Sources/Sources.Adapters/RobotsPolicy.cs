@@ -10,7 +10,7 @@ namespace Sources.Adapters;
 /// </summary>
 public sealed class RobotsPolicy(SafePageFetcher fetcher, FetchOptions options, TimeProvider time) : IRobotsPolicy
 {
-    private static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
+    private static readonly TimeSpan _lifetime = TimeSpan.FromHours(1);
     private readonly ConcurrentDictionary<string, (RobotsRules Rules, DateTimeOffset Expires)> _cache = new(StringComparer.OrdinalIgnoreCase);
 
     public async Task<bool> IsAllowedAsync(Uri url, CancellationToken cancellationToken)
@@ -18,7 +18,7 @@ public sealed class RobotsPolicy(SafePageFetcher fetcher, FetchOptions options, 
         var origin = url.GetLeftPart(UriPartial.Authority);
         if (!_cache.TryGetValue(origin, out var entry) || entry.Expires <= time.GetUtcNow())
         {
-            entry = (await LoadAsync(new Uri(origin + "/robots.txt"), cancellationToken), time.GetUtcNow() + Lifetime);
+            entry = (await LoadAsync(new Uri(origin + "/robots.txt"), cancellationToken), time.GetUtcNow() + _lifetime);
             _cache[origin] = entry;
         }
 

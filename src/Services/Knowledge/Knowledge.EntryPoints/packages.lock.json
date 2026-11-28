@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "knowledge.application": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Ai.Abstractions": "[1.0.0, )",
+          "ResearchAgent.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "researchagent.ai.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "researchagent.application.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Contracts": "[1.0.0, )",
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "researchagent.contracts": {
+        "type": "Project"
+      },
+      "researchagent.messaging": {
+        "type": "Project",
+        "dependencies": {
+          "RabbitMQ.Client": "[7.3.0, )",
+          "ResearchAgent.Persistence": "[1.0.0, )"
+        }
+      },
+      "researchagent.persistence": {
+        "type": "Project",
+        "dependencies": {
+          "Dapper": "[2.1.100, )",
+          "Npgsql": "[10.0.4, )",
+          "ResearchAgent.Application.Abstractions": "[1.0.0, )"
+        }
+      },
+      "researchagent.sharedkernel": {
+        "type": "Project"
+      },
+      "researchagent.web": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Application.Abstractions": "[1.0.0, )",
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "Dapper": {
+        "type": "CentralTransitive",
+        "requested": "[2.1.100, )",
+        "resolved": "2.1.100",
+        "contentHash": "zKwgGfxkDIVLGU2WIsl57DwTgj17+fa5v0u2eiVMxU92GXN2fRIn2M8QMGtyGFrPSbVOYKgGFxAxEFL6CB9tTw=="
+      },
+      "Npgsql": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.4, )",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw=="
+      },
+      "RabbitMQ.Client": {
+        "type": "CentralTransitive",
+        "requested": "[7.3.0, )",
+        "resolved": "7.3.0",
+        "contentHash": "6bAg8jxUdOw6exxmaOIpE9QiNr8+rUAaJZrAezxf3RaRJ+YnHgOh7pqqsMaTNHPL7wj8FSNAOtzGoWxSHuqsqw=="
+      }
+    }
+  }
+}

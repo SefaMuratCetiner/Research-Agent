@@ -14,10 +14,10 @@ public sealed class LoggingBehavior<TRequest, TResponse>(IUseCaseLog log, ICorre
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> nextStep, CancellationToken cancellationToken)
     {
         var started = Stopwatch.GetTimestamp();
-        var response = await next();
+        var response = await nextStep();
         if (response.IsFailure)
         {
             log.Failed(typeof(TRequest).Name, response.Error, Stopwatch.GetElapsedTime(started), correlation.CorrelationId);

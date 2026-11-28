@@ -1,5 +1,5 @@
 using System.Net.Http.Json;
-using AgentExecution.Application.Shared;
+using AgentExecution.Application.Common;
 using ResearchAgent.Contracts.Knowledge;
 using ResearchAgent.SharedKernel;
 

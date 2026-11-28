@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 
 namespace ResearchAgent.Persistence;
 
@@ -13,7 +13,7 @@ public static class MessageSerializer
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    private static readonly FrozenDictionary<string, Type> Types = typeof(IIntegrationMessage).Assembly
+    private static readonly FrozenDictionary<string, Type> _types = typeof(IIntegrationMessage).Assembly
         .GetTypes()
         .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IIntegrationMessage).IsAssignableFrom(t))
         .ToFrozenDictionary(t => t.Name, StringComparer.Ordinal);
@@ -27,7 +27,7 @@ public static class MessageSerializer
 
     public static IIntegrationMessage Deserialize(string typeName, ReadOnlySpan<byte> utf8Json)
     {
-        if (!Types.TryGetValue(typeName, out var type))
+        if (!_types.TryGetValue(typeName, out var type))
         {
             throw new NotSupportedException($"Unknown message type '{typeName}'.");
         }

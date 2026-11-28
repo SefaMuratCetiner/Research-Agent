@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Provenance adapters: the Postgres audit ledger and its schema scripts. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Provenance.Application\Provenance.Application.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Persistence\ResearchAgent.Persistence.csproj" />

@@ -1,8 +1,8 @@
+using AgentExecution.Application.Common;
 using AgentExecution.Application.ExecuteStep;
 using AgentExecution.Application.Roles;
-using AgentExecution.Application.Shared;
 using AgentExecution.Tests.Fakes;
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Contracts.Runs;
@@ -14,9 +14,9 @@ namespace AgentExecution.Tests.Application.Roles;
 
 public sealed class RoleTests
 {
-    private static readonly AgentExecutionOptions Options = new();
-    private static readonly Guid Run = Guid.NewGuid();
-    private static readonly Guid Step = Guid.NewGuid();
+    private static readonly AgentExecutionOptions _options = new();
+    private static readonly Guid _run = Guid.NewGuid();
+    private static readonly Guid _step = Guid.NewGuid();
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class RoleTests
             reuse = new[] { "R1", "R9", "nonsense" },
         };
 
-        var output = await new Planner(models, new FakeKnowledge(known), Options).ExecuteAsync(new ExecutePlannerV1(Run, Step, 1, "Question?", 0.03m), Ct);
+        var output = await new Planner(models, new FakeKnowledge(known), _options).ExecuteAsync(new ExecutePlannerV1(_run, _step, 1, "Question?", 0.03m), Ct);
 
         var plan = output.Value.Plan!;
         Assert.Equal(["a", "b", "c"], plan.SubQuestions.Single().Queries);
@@ -53,8 +53,8 @@ public sealed class RoleTests
             },
         };
 
-        var output = await new SubResearcher(models, sources, Options)
-            .ExecuteAsync(new ExecuteSubResearcherV1(Run, Step, 1, "Q", "When?", ["release date"], 0.05m), Ct);
+        var output = await new SubResearcher(models, sources, _options)
+            .ExecuteAsync(new ExecuteSubResearcherV1(_run, _step, 1, "Q", "When?", ["release date"], 0.05m), Ct);
 
         var finding = Assert.Single(output.Value.Findings!);
         Assert.Equal("The release shipped in November 2025", finding.Quote);
@@ -70,12 +70,12 @@ public sealed class RoleTests
         sources.Pages["https://a.example/1"] = "Beta page with a quotable sentence about the topic here.";
         var models = new ScriptedModels();
         models.Answers[Purposes.Extract] = _ => new { findings = new[] { new { claim = "C.", quote = "a quotable sentence about the topic" } } };
-        var researcher = new SubResearcher(models, sources, Options);
+        var researcher = new SubResearcher(models, sources, _options);
 
         // Same snapshot reused within a run (Sources dedupes by URL), so ids must match.
-        var first = await researcher.ExecuteAsync(new ExecuteSubResearcherV1(Run, Step, 1, "Q", "S", ["q"], 0.05m), Ct);
+        var first = await researcher.ExecuteAsync(new ExecuteSubResearcherV1(_run, _step, 1, "Q", "S", ["q"], 0.05m), Ct);
         var id = first.Value.Findings!.Single().FindingId;
-        var expected = DeterministicGuid.From(Run.ToString("N"), first.Value.Findings!.Single().SnapshotId.ToString("N"),
+        var expected = DeterministicGuid.From(_run.ToString("N"), first.Value.Findings!.Single().SnapshotId.ToString("N"),
             first.Value.Findings!.Single().StartOffset.ToString(System.Globalization.CultureInfo.InvariantCulture),
             first.Value.Findings!.Single().EndOffset.ToString(System.Globalization.CultureInfo.InvariantCulture), "C.");
         Assert.Equal(expected, id);
@@ -96,8 +96,8 @@ public sealed class RoleTests
             verdicts = new object[] { new { item = 1, verdict = "supported" }, new { item = 2, verdict = "partial" } },
         };
 
-        var output = await new Verifier(sources, new Judge(models, Options), Options)
-            .ExecuteAsync(new ExecuteVerifierV1(Run, Step, 1, [good, weak, moved], 0.05m), Ct);
+        var output = await new Verifier(sources, new Judge(models, _options), _options)
+            .ExecuteAsync(new ExecuteVerifierV1(_run, _step, 1, [good, weak, moved], 0.05m), Ct);
 
         var verdicts = output.Value.Verifications!.ToDictionary(v => v.FindingId);
         Assert.Equal(SupportVerdicts.Supported, verdicts[good.FindingId].Support);
@@ -111,8 +111,8 @@ public sealed class RoleTests
     public async Task Verifier_retries_rather_than_failing_findings_when_sources_is_down()
     {
         var sources = new FakeSources { Down = true };
-        var output = await new Verifier(sources, new Judge(new ScriptedModels(), Options), Options)
-            .ExecuteAsync(new ExecuteVerifierV1(Run, Step, 1, [Data.Finding()], 0.05m), Ct);
+        var output = await new Verifier(sources, new Judge(new ScriptedModels(), _options), _options)
+            .ExecuteAsync(new ExecuteVerifierV1(_run, _step, 1, [Data.Finding()], 0.05m), Ct);
         Assert.Equal(AgentErrors.SourcesUnavailable, output.Error);
     }
 
@@ -133,7 +133,7 @@ public sealed class RoleTests
             },
         };
 
-        var report = (await new Synthesizer(models, Options).ExecuteAsync(new ExecuteSynthesizerV1(Run, Step, 1, "Q", [a, b], 0.1m), Ct)).Value.Report!;
+        var report = (await new Synthesizer(models, _options).ExecuteAsync(new ExecuteSynthesizerV1(_run, _step, 1, "Q", [a, b], 0.1m), Ct)).Value.Report!;
 
         var section = Assert.Single(report.Sections);
         Assert.Equal([a.FindingId], section.Sentences[0].FindingIds);
@@ -164,8 +164,8 @@ public sealed class RoleTests
                 },
             };
 
-        var checkedReport = (await new ReportChecker(new Judge(models, Options))
-            .ExecuteAsync(new ExecuteReportCheckV1(Run, Step, 1, report, [a, b], 0.05m), Ct)).Value.Report!;
+        var checkedReport = (await new ReportChecker(new Judge(models, _options))
+            .ExecuteAsync(new ExecuteReportCheckV1(_run, _step, 1, report, [a, b], 0.05m), Ct)).Value.Report!;
 
         var section = Assert.Single(checkedReport.Sections);
         Assert.Equal(["Supported sentence.", "In short:"], section.Sentences.Select(s => s.Text));
@@ -182,7 +182,7 @@ public sealed class RoleTests
         var models = new ScriptedModels();
         models.Answers[Purposes.Judge] = r => new { verdicts = new[] { new { item = 1, verdict = "supported" } } };
 
-        var result = await new ReportChecker(new Judge(models, Options)).ExecuteAsync(new ExecuteReportCheckV1(Run, Step, 1, report, [a], 0.05m), Ct);
+        var result = await new ReportChecker(new Judge(models, _options)).ExecuteAsync(new ExecuteReportCheckV1(_run, _step, 1, report, [a], 0.05m), Ct);
         Assert.Equal(AgentErrors.ReportUnsupported, result.Error); // Supported needs at least one valid citation.
     }
 
@@ -195,19 +195,19 @@ public sealed class RoleTests
         var usage = new UsageCollector();
         var executor = new StepExecutor(new StepScope(new InMemoryStepBudgetLedger()), usage, outbox, new FixedClock());
 
-        var reported = await executor.ExecuteAsync(new ExecutePlannerV1(Run, Step, 1, "Q", 0.03m), new Planner(failing, new FakeKnowledge(), Options), lastDelivery: false, Ct);
+        var reported = await executor.ExecuteAsync(new ExecutePlannerV1(_run, _step, 1, "Q", 0.03m), new Planner(failing, new FakeKnowledge(), _options), lastDelivery: false, Ct);
         Assert.True(reported.IsSuccess);
         var failed = Assert.IsType<AgentStepFailedV1>(Assert.Single(outbox.Messages));
         Assert.Equal(AiErrors.Refused.Code, failed.ErrorCode);
 
         var down = new FakeSources { Down = true };
         var retry = await new StepExecutor(new StepScope(new InMemoryStepBudgetLedger()), new UsageCollector(), new RecordingOutbox(), new FixedClock())
-            .ExecuteAsync(new ExecuteVerifierV1(Run, Step, 1, [Data.Finding()], 0.05m), new Verifier(down, new Judge(failing, Options), Options), lastDelivery: false, Ct);
+            .ExecuteAsync(new ExecuteVerifierV1(_run, _step, 1, [Data.Finding()], 0.05m), new Verifier(down, new Judge(failing, _options), _options), lastDelivery: false, Ct);
         Assert.Equal(ErrorType.Unexpected, retry.Error.Type);
 
         var lastOutbox = new RecordingOutbox();
         var last = await new StepExecutor(new StepScope(new InMemoryStepBudgetLedger()), new UsageCollector(), lastOutbox, new FixedClock())
-            .ExecuteAsync(new ExecuteVerifierV1(Run, Step, 1, [Data.Finding()], 0.05m), new Verifier(down, new Judge(failing, Options), Options), lastDelivery: true, Ct);
+            .ExecuteAsync(new ExecuteVerifierV1(_run, _step, 1, [Data.Finding()], 0.05m), new Verifier(down, new Judge(failing, _options), _options), lastDelivery: true, Ct);
         Assert.True(last.IsSuccess);
         Assert.IsType<AgentStepFailedV1>(Assert.Single(lastOutbox.Messages));
     }
@@ -224,11 +224,11 @@ public sealed class RoleTests
         var step = Guid.NewGuid();
 
         // An earlier attempt of the same step already spent 0.006; the step total covers every attempt.
-        await ledger.OpenAsync(Run, step, Money.FromUsd(0.03m), DateTimeOffset.UtcNow, Ct);
+        await ledger.OpenAsync(_run, step, Money.FromUsd(0.03m), DateTimeOffset.UtcNow, Ct);
         await ledger.CommitAsync(step, Money.Zero, Money.FromUsd(0.006m), Ct);
 
         await new StepExecutor(new StepScope(ledger), usage, outbox, new FixedClock())
-            .ExecuteAsync(new ExecutePlannerV1(Run, step, 2, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
+            .ExecuteAsync(new ExecutePlannerV1(_run, step, 2, "Q", 0.03m), new Planner(models, new FakeKnowledge(), _options), false, Ct);
 
         Assert.Single(outbox.Messages.OfType<TokenUsageRecordedV1>());
         var completed = Assert.Single(outbox.Messages.OfType<AgentStepCompletedV1>());
@@ -247,9 +247,9 @@ public sealed class RoleTests
         var second = new RecordingOutbox();
 
         await new StepExecutor(new StepScope(ledger), new UsageCollector(), first, new FixedClock())
-            .ExecuteAsync(new ExecutePlannerV1(Run, step, 2, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
+            .ExecuteAsync(new ExecutePlannerV1(_run, step, 2, "Q", 0.03m), new Planner(models, new FakeKnowledge(), _options), false, Ct);
         var late = await new StepExecutor(new StepScope(ledger), new UsageCollector(), second, new FixedClock())
-            .ExecuteAsync(new ExecutePlannerV1(Run, step, 1, "Q", 0.03m), new Planner(models, new FakeKnowledge(), Options), false, Ct);
+            .ExecuteAsync(new ExecutePlannerV1(_run, step, 1, "Q", 0.03m), new Planner(models, new FakeKnowledge(), _options), false, Ct);
 
         Assert.Single(first.Messages.OfType<AgentStepCompletedV1>());
         Assert.True(late.IsSuccess);
@@ -260,11 +260,11 @@ public sealed class RoleTests
     public async Task A_step_of_a_finished_run_does_nothing()
     {
         var ledger = new InMemoryStepBudgetLedger();
-        await ledger.MarkRunFinishedAsync(Run, DateTimeOffset.UtcNow, Ct);
+        await ledger.MarkRunFinishedAsync(_run, DateTimeOffset.UtcNow, Ct);
         var outbox = new RecordingOutbox();
 
         var result = await new StepExecutor(new StepScope(ledger), new UsageCollector(), outbox, new FixedClock())
-            .ExecuteAsync(new ExecutePlannerV1(Run, Guid.NewGuid(), 1, "Q", 0.03m), new Planner(new ScriptedModels(), new FakeKnowledge(), Options), false, Ct);
+            .ExecuteAsync(new ExecutePlannerV1(_run, Guid.NewGuid(), 1, "Q", 0.03m), new Planner(new ScriptedModels(), new FakeKnowledge(), _options), false, Ct);
 
         Assert.True(result.IsSuccess);
         Assert.Empty(outbox.Messages);

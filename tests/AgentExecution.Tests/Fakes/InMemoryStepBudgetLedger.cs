@@ -1,4 +1,4 @@
-using AgentExecution.Application.Shared;
+using AgentExecution.Application.Common;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.Tests.Fakes;

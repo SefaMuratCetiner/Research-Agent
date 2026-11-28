@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using ResearchAgent.Application.Abstractions.Pipeline;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Application;
 

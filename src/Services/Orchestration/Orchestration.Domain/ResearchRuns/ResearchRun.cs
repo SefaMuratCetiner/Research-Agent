@@ -1,4 +1,4 @@
-using Orchestration.Domain.Shared;
+using Orchestration.Domain.Common;
 using ResearchAgent.SharedKernel;
 
 namespace Orchestration.Domain.ResearchRuns;

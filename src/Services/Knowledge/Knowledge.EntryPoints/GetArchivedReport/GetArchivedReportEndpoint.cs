@@ -1,5 +1,5 @@
 using Knowledge.Application.GetArchivedReport;
-using Knowledge.EntryPoints.Shared;
+using Knowledge.EntryPoints.Common;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

@@ -1,19 +1,25 @@
 <Project>
+  <!-- Every package version in the solution, once. Licenses: free open source only (MIT, Apache-2.0, BSD);
+       check the license of the exact version before adding or updating a package. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
-  <ItemGroup>
-    <!-- Model providers -->
+
+  <ItemGroup Label="Model providers">
     <PackageVersion Include="Anthropic" Version="13.13.0" />
     <PackageVersion Include="OpenAI" Version="2.15.0" />
-    <!-- Data and messaging -->
+  </ItemGroup>
+
+  <ItemGroup Label="Data and messaging">
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="Npgsql" Version="10.0.4" />
     <PackageVersion Include="Pgvector" Version="0.3.2" />
     <PackageVersion Include="Pgvector.Dapper" Version="0.3.1" />
     <PackageVersion Include="RabbitMQ.Client" Version="7.3.0" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
-    <!-- Hosting -->
+  </ItemGroup>
+
+  <ItemGroup Label="Hosting">
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.15" />
@@ -26,11 +32,15 @@
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
-    <!-- Aspire -->
+  </ItemGroup>
+
+  <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="13.6.5" />
-    <!-- Tests -->
+  </ItemGroup>
+
+  <ItemGroup Label="Tests">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />

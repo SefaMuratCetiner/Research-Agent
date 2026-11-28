@@ -1,10 +1,11 @@
 using Npgsql;
 using Provenance.Adapters;
 using Provenance.Application;
-using Provenance.Application.Shared;
+using Provenance.Application.Common;
 using Provenance.EntryPoints;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
+using ResearchAgent.ServiceDefaults;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 

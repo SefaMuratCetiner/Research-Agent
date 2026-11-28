@@ -14,7 +14,7 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed partial class ConventionTests
 {
-    private static readonly string[] ProductAssemblies =
+    private static readonly string[] _productAssemblies =
     [
         "Orchestration.Domain", "Orchestration.Application", "Orchestration.EntryPoints", "Orchestration.Host",
         "AgentExecution.Application", "AgentExecution.EntryPoints", "AgentExecution.Host",
@@ -114,7 +114,7 @@ public sealed partial class ConventionTests
 
     // ---- Error catalogs ------------------------------------------------------------------------------------------
 
-    private static IReadOnlyList<IErrorCatalog> Catalogs() =>
+    private static List<IErrorCatalog> Catalogs() =>
         Loaded().SelectMany(a => a.GetTypes())
             .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IErrorCatalog).IsAssignableFrom(t))
             .Select(t => (IErrorCatalog)Activator.CreateInstance(t)!)
@@ -143,7 +143,7 @@ public sealed partial class ConventionTests
     {
         public string Prefix => "orchestration";
 
-        public IReadOnlyCollection<Error> Errors { get; } = [Error.Validation("sources.wrong", "Wrong module.")];
+        public IReadOnlyCollection<AppError> Errors { get; } = [AppError.Validation("sources.wrong", "Wrong module.")];
     }
 
     [Fact]
@@ -174,9 +174,9 @@ public sealed partial class ConventionTests
     public void Error_constants_live_in_a_catalog()
     {
         var stray = Loaded().SelectMany(a => a.GetTypes())
-            .Where(t => !typeof(IErrorCatalog).IsAssignableFrom(t) && t != typeof(Error))
-            .Where(t => t.GetFields(BindingFlags.Public | BindingFlags.Static).Any(f => f.FieldType == typeof(Error))
-                || t.GetProperties(BindingFlags.Public | BindingFlags.Static).Any(p => p.PropertyType == typeof(Error)))
+            .Where(t => !typeof(IErrorCatalog).IsAssignableFrom(t) && t != typeof(AppError))
+            .Where(t => t.GetFields(BindingFlags.Public | BindingFlags.Static).Any(f => f.FieldType == typeof(AppError))
+                || t.GetProperties(BindingFlags.Public | BindingFlags.Static).Any(p => p.PropertyType == typeof(AppError)))
             .Select(t => t.FullName)
             .ToList();
         Assert.True(stray.Count == 0, "Error constants outside an IErrorCatalog: " + string.Join(", ", stray));
@@ -273,7 +273,7 @@ public sealed partial class ConventionTests
     private static bool Implements(Type type, Type openInterface) =>
         type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == openInterface);
 
-    private static IEnumerable<Assembly> Loaded() => ProductAssemblies.Select(Assembly.Load);
+    private static IEnumerable<Assembly> Loaded() => _productAssemblies.Select(Assembly.Load);
 
     private static string RepositoryRoot()
     {

@@ -7,10 +7,10 @@ using ResearchAgent.Ai.Abstractions.Embeddings;
 using ResearchAgent.Ai.Abstractions.ModelCalls;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.Ai.Abstractions.Usage;
+using ResearchAgent.Ai.Common;
 using ResearchAgent.Ai.Embeddings;
 using ResearchAgent.Ai.Prices;
 using ResearchAgent.Ai.Providers;
-using ResearchAgent.Ai.Shared;
 using ResearchAgent.Ai.TextGeneration;
 using ResearchAgent.SharedKernel;
 

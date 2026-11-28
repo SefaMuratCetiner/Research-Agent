@@ -1,5 +1,5 @@
 using ResearchAgent.Application.Abstractions.Mediator;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 
 namespace AgentExecution.Application.StartStep;
 

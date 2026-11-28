@@ -4,7 +4,7 @@ using Dapper;
 using Npgsql;
 using ResearchAgent.Application.Abstractions.Correlation;
 using ResearchAgent.Application.Abstractions.Transactions;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Persistence;

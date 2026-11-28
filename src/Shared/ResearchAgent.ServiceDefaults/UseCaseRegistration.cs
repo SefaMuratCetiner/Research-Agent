@@ -7,7 +7,7 @@ using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Application.Abstractions.Pipeline;
 using ResearchAgent.SharedKernel;
 
-namespace Microsoft.Extensions.Hosting;
+namespace ResearchAgent.ServiceDefaults;
 
 public static class UseCaseRegistration
 {

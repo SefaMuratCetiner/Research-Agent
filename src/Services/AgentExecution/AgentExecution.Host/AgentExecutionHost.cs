@@ -1,16 +1,17 @@
 using AgentExecution.Adapters;
 using AgentExecution.Application;
+using AgentExecution.Application.Common;
 using AgentExecution.Application.ExecuteStep;
-using AgentExecution.Application.Shared;
 using AgentExecution.EntryPoints;
 using Npgsql;
 using ResearchAgent.Ai;
 using ResearchAgent.Ai.Abstractions.Budget;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.ModelCalls;
-using ResearchAgent.Ai.Abstractions.Shared;
 using ResearchAgent.Ai.Abstractions.Usage;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
+using ResearchAgent.ServiceDefaults;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 

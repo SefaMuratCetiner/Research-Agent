@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Application ring of Knowledge: archive finished runs, embed findings, hybrid recall. No third-party packages. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Ai.Abstractions\ResearchAgent.Ai.Abstractions.csproj" />

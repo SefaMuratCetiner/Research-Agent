@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Orchestration.Application.Common;
 using Orchestration.Application.GetRunEvents;
-using Orchestration.Application.Shared;
-using Orchestration.EntryPoints.Shared;
+using Orchestration.EntryPoints.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Web;
 
@@ -15,7 +15,7 @@ namespace Orchestration.EntryPoints.GetRunEvents;
 /// <summary>GET /research-runs/{runId}/events: server-sent progress events, resumable with Last-Event-ID.</summary>
 public sealed class StreamRunEventsEndpoint : IEndpoint<ResearchRunsGroup>
 {
-    private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _heartbeatInterval = TimeSpan.FromSeconds(15);
 
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("/{runId:guid}/events", Handle).Produces(StatusCodes.Status200OK, contentType: "text/event-stream");
@@ -63,7 +63,7 @@ public sealed class StreamRunEventsEndpoint : IEndpoint<ResearchRunsGroup>
                     yield break;
                 }
 
-                await signal.WaitAsync(runId, HeartbeatInterval, cancellationToken);
+                await signal.WaitAsync(runId, _heartbeatInterval, cancellationToken);
             }
 
             var next = await sender.Send(new GetRunEventsQuery(runId, after), cancellationToken);

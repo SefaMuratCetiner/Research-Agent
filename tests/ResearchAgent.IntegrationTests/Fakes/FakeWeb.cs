@@ -2,8 +2,8 @@ using System.Text;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
 using Sources.Application.CaptureSnapshot;
+using Sources.Application.Common;
 using Sources.Application.SearchWeb;
-using Sources.Application.Shared;
 
 namespace ResearchAgent.IntegrationTests.Fakes;
 

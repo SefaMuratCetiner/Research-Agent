@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
-using AgentExecution.Application.Shared;
+using AgentExecution.Application.Common;
 using ResearchAgent.Ai.Abstractions.Budget;
 using ResearchAgent.Ai.Abstractions.ModelCalls;
 using ResearchAgent.Ai.Abstractions.Usage;
@@ -24,12 +24,12 @@ public sealed class MeteredSourceGateway(
     public const string SearchPurpose = "search";
     public const string SearchProvider = "tavily";
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
     public async Task<Result<SearchResponse>> SearchAsync(string callKey, string query, int maxResults, Guid runId, CancellationToken cancellationToken)
     {
         if (await store.FindAsync(callKey, cancellationToken) is { } stored
-            && JsonSerializer.Deserialize<SearchResponse>(stored.ResponseText, Json) is { } replay)
+            && JsonSerializer.Deserialize<SearchResponse>(stored.ResponseText, _json) is { } replay)
         {
             usage.Record(new UsageRecord(SearchPurpose, SearchProvider, stored.Model, 0, 0, 0, Money.Zero, CacheHit: true));
             return replay;
@@ -55,7 +55,7 @@ public sealed class MeteredSourceGateway(
         await meter.CommitAsync(price, cost, CancellationToken.None);
         usage.Record(new UsageRecord(SearchPurpose, SearchProvider, SearchPurpose, 0, 0, billed, cost, CacheHit: false));
         await store.SaveAsync(new StoredModelCall(callKey, SearchPurpose, SearchProvider, SearchPurpose,
-            JsonSerializer.Serialize(result.Value, Json), 0, 0, cost, stopwatch.ElapsedMilliseconds, clock.UtcNow), cancellationToken);
+            JsonSerializer.Serialize(result.Value, _json), 0, 0, cost, stopwatch.ElapsedMilliseconds, clock.UtcNow), cancellationToken);
         return result;
     }
 

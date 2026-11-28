@@ -1,6 +1,6 @@
 using System.Reflection;
 using System.Text;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Persistence;
 
 namespace Architecture.Tests;
@@ -13,13 +13,13 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class ContractSnapshotTests
 {
-    private static readonly string SnapshotPath = Path.Combine(AppContext.BaseDirectory, "contracts.snapshot.txt");
+    private static readonly string _snapshotPath = Path.Combine(AppContext.BaseDirectory, "contracts.snapshot.txt");
 
     [Fact]
     public void Message_type_names_and_shapes_match_the_snapshot()
     {
         var actual = Describe();
-        var expected = File.ReadAllText(SnapshotPath).ReplaceLineEndings("\n").TrimEnd();
+        var expected = File.ReadAllText(_snapshotPath).ReplaceLineEndings("\n").TrimEnd();
 
         Assert.True(expected == actual,
             "Integration messages changed. If the change is additive, replace tests/Architecture.Tests/contracts.snapshot.txt with:\n\n" + actual);

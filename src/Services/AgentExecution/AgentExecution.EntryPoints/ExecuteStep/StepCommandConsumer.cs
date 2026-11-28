@@ -6,7 +6,7 @@ using ResearchAgent.Application.Abstractions.Callers;
 using ResearchAgent.Application.Abstractions.Correlation;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Application.Abstractions.MessageHandling;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Messaging;
 using ResearchAgent.SharedKernel;
 

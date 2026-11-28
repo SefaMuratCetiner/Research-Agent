@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Application ring of Sources: capture, search and quote checks, plus the pure text and URL rules. No third-party packages. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Application.Abstractions\ResearchAgent.Application.Abstractions.csproj" />
   </ItemGroup>

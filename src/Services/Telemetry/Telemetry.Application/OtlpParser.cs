@@ -26,8 +26,8 @@ public static class OtlpParser
                 foreach (var span in Array(scope, "spans"))
                 {
                     var attributes = Attributes(span);
-                    var kind = Int(span, "kind", SpanKindNames);
-                    var status = span.TryGetProperty("status", out var s) ? Int(s, "code", StatusNames) : 0;
+                    var kind = Int(span, "kind", _spanKindNames);
+                    var status = span.TryGetProperty("status", out var s) ? Int(s, "code", _statusNames) : 0;
                     var statusMessage = s.ValueKind == JsonValueKind.Object && s.TryGetProperty("message", out var m) ? m.GetString() : null;
                     var traceId = Str(span, "traceId") ?? string.Empty;
                     var spanId = Str(span, "spanId") ?? string.Empty;
@@ -91,14 +91,20 @@ public static class OtlpParser
         return errors;
     }
 
-    private static readonly Dictionary<string, int> SpanKindNames = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, int> _spanKindNames = new(StringComparer.Ordinal)
     {
-        ["SPAN_KIND_INTERNAL"] = 1, ["SPAN_KIND_SERVER"] = 2, ["SPAN_KIND_CLIENT"] = 3, ["SPAN_KIND_PRODUCER"] = 4, ["SPAN_KIND_CONSUMER"] = 5,
+        ["SPAN_KIND_INTERNAL"] = 1,
+        ["SPAN_KIND_SERVER"] = 2,
+        ["SPAN_KIND_CLIENT"] = 3,
+        ["SPAN_KIND_PRODUCER"] = 4,
+        ["SPAN_KIND_CONSUMER"] = 5,
     };
 
-    private static readonly Dictionary<string, int> StatusNames = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, int> _statusNames = new(StringComparer.Ordinal)
     {
-        ["STATUS_CODE_UNSET"] = 0, ["STATUS_CODE_OK"] = 1, ["STATUS_CODE_ERROR"] = 2,
+        ["STATUS_CODE_UNSET"] = 0,
+        ["STATUS_CODE_OK"] = 1,
+        ["STATUS_CODE_ERROR"] = 2,
     };
 
     private static (string? Type, string? Message, string? StackTrace)? ExceptionEvent(JsonElement span)
@@ -118,10 +124,10 @@ public static class OtlpParser
     private static string ServiceName(JsonElement resource) =>
         resource.TryGetProperty("resource", out var r) ? Get(Attributes(r), "service.name") ?? "unknown" : "unknown";
 
-    private static IEnumerable<JsonElement> Array(JsonElement element, string name) =>
+    private static JsonElement.ArrayEnumerator Array(JsonElement element, string name) =>
         element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Array
             ? value.EnumerateArray()
-            : [];
+            : default;
 
     private static Dictionary<string, string?> Attributes(JsonElement element)
     {

@@ -1,4 +1,4 @@
-using Provenance.Application.Shared;
+using Provenance.Application.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 
 namespace Provenance.Application.GetRunCosts;

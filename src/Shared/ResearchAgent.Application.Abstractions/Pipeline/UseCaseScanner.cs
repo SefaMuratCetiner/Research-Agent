@@ -9,7 +9,7 @@ namespace ResearchAgent.Application.Abstractions.Pipeline;
 /// </summary>
 public static class UseCaseScanner
 {
-    private static readonly Type[] ScannedOpenInterfaces =
+    private static readonly Type[] _scannedOpenInterfaces =
     [
         typeof(IRequestHandler<,>),
         typeof(IValidator<>),
@@ -29,7 +29,7 @@ public static class UseCaseScanner
         assembly.DefinedTypes
             .Where(t => t is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false })
             .SelectMany(t => t.ImplementedInterfaces
-                .Where(i => i.IsGenericType && ScannedOpenInterfaces.Contains(i.GetGenericTypeDefinition()))
+                .Where(i => i.IsGenericType && _scannedOpenInterfaces.Contains(i.GetGenericTypeDefinition()))
                 .Select(i => (Service: i, Implementation: t.AsType())))
             .ToList();
 }

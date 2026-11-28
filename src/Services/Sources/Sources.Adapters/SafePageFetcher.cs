@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using ResearchAgent.SharedKernel;
 using Sources.Application.CaptureSnapshot;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Adapters;
 

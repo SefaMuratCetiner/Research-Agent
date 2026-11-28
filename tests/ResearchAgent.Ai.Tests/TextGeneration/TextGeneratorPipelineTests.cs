@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Options;
 using ResearchAgent.Ai.Abstractions.Budget;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.ModelCalls;
-using ResearchAgent.Ai.Abstractions.Shared;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.Ai.Abstractions.Usage;
+using ResearchAgent.Ai.Common;
 using ResearchAgent.Ai.Prices;
 using ResearchAgent.Ai.Providers;
-using ResearchAgent.Ai.Shared;
 using ResearchAgent.Ai.TextGeneration;
 using ResearchAgent.SharedKernel;
 
@@ -35,9 +35,9 @@ public sealed class TextGeneratorPipelineTests
         public Dictionary<string, StoredModelCall> Calls { get; } = [];
         public Task<StoredModelCall?> FindAsync(string callKey, CancellationToken cancellationToken) =>
             Task.FromResult(Calls.GetValueOrDefault(callKey));
-        public Task SaveAsync(StoredModelCall call, CancellationToken cancellationToken)
+        public Task SaveAsync(StoredModelCall modelCall, CancellationToken cancellationToken)
         {
-            Calls[call.CallKey] = call;
+            Calls[modelCall.CallKey] = modelCall;
             return Task.CompletedTask;
         }
     }
@@ -47,7 +47,7 @@ public sealed class TextGeneratorPipelineTests
         public DateTimeOffset UtcNow { get; } = new(2026, 11, 24, 0, 0, 0, TimeSpan.Zero);
     }
 
-    private static readonly IOptions<AiOptions> Options = Microsoft.Extensions.Options.Options.Create(new AiOptions
+    private static readonly IOptions<AiOptions> _options = Microsoft.Extensions.Options.Options.Create(new AiOptions
     {
         Routes =
         {
@@ -68,8 +68,8 @@ public sealed class TextGeneratorPipelineTests
         respond ??= _ => new ProviderResponse("{\"ok\":true}", 1_000, 100);
         var openAi = new FakeProvider(ProviderNames.OpenAI, respond);
         var anthropic = new FakeProvider(ProviderNames.Anthropic, respond);
-        var routes = new RouteResolver(Options);
-        var prices = new PriceCalculator(Options);
+        var routes = new RouteResolver(_options);
+        var prices = new PriceCalculator(_options);
         var meter = new StepBudgetMeter(Money.FromUsd(capUsd));
         var usage = new UsageCollector();
         var store = new MemoryStore();

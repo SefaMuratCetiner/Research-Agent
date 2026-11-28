@@ -1,7 +1,7 @@
 using System.Text;
 using Sources.Adapters;
 using Sources.Application.CaptureSnapshot;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Tests.Adapters;
 

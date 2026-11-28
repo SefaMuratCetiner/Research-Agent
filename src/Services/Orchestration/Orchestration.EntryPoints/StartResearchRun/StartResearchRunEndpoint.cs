@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Orchestration.Application.StartResearchRun;
-using Orchestration.EntryPoints.Shared;
+using Orchestration.EntryPoints.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Web;
 

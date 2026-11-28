@@ -1,6 +1,6 @@
-using Orchestration.Application.Shared;
+using Orchestration.Application.Common;
+using Orchestration.Domain.Common;
 using Orchestration.Domain.ResearchRuns;
-using Orchestration.Domain.Shared;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.SharedKernel;
 

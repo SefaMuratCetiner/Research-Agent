@@ -2,7 +2,7 @@ using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Application.Abstractions.Transactions;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Application.CaptureSnapshot;
 

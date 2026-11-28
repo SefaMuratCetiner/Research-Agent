@@ -8,5 +8,5 @@ public interface IErrorCatalog
 {
     string Prefix { get; }
 
-    IReadOnlyCollection<Error> Errors { get; }
+    IReadOnlyCollection<AppError> Errors { get; }
 }

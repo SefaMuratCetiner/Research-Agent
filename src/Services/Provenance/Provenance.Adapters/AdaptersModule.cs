@@ -1,6 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
-using Provenance.Application.Shared;
+using Provenance.Application.Common;
 
 namespace Provenance.Adapters;
 

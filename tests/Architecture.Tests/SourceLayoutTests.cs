@@ -10,10 +10,10 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class SourceLayoutTests
 {
-    /// <summary>Technical folder names. Code is grouped by feature, with Shared for what several features use.</summary>
-    private static readonly HashSet<string> BannedFolders = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Technical folder names. Code is grouped by feature, with Common for what several features use.</summary>
+    private static readonly HashSet<string> _bannedFolders = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Abstractions", "Behaviors", "Behaviours", "Common", "Dtos", "Extensions", "Features", "Handlers", "Helpers", "Http",
+        "Abstractions", "Behaviors", "Behaviours", "Dtos", "Extensions", "Features", "Handlers", "Helpers", "Http",
         "Interfaces", "Jobs", "Models", "Services", "Utilities", "Utils",
     };
 
@@ -27,32 +27,33 @@ public sealed class SourceLayoutTests
         || fileName.EndsWith("Host.cs", StringComparison.Ordinal)
         || fileName.EndsWith("EntryPoints.cs", StringComparison.Ordinal);
 
-    /// <summary>Projects whose namespace deliberately differs from their name, with the reason.</summary>
-    private static readonly Dictionary<string, string> NamespaceExceptions = new(StringComparer.Ordinal)
-    {
-        // The Aspire convention: AddServiceDefaults is found without a using directive.
-        ["ResearchAgent.ServiceDefaults"] = "Microsoft.Extensions.Hosting",
-    };
 
-    private static readonly Lazy<IReadOnlyList<SourceFile>> Files = new(LoadFiles);
+    private static readonly Lazy<IReadOnlyList<SourceFile>> _files = new(LoadFiles);
 
     [Fact]
-    public void There_are_source_files_to_check() => Assert.True(Files.Value.Count > 200);
+    public void There_are_source_files_to_check() => Assert.True(_files.Value.Count > 200);
 
     [Fact]
     public void Each_file_holds_one_top_level_type()
     {
         // Generic siblings (IAgentRole and IAgentRole<T>) share a name, so they share a file. Nested types are not counted.
-        var wrong = Files.Value.Where(f => !f.HasTopLevelStatements && f.TypeNames.Distinct(StringComparer.Ordinal).Count() != 1)
+        var wrong = _files.Value.Where(f => !f.HasTopLevelStatements && !IsGlobalUsingsFile(f) && f.TypeNames.Distinct(StringComparer.Ordinal).Count() != 1)
             .Select(f => $"{f.RelativePath} ({string.Join(", ", f.TypeNames)})")
             .ToList();
         Assert.True(wrong.Count == 0, "Files without exactly one top-level type:\n" + string.Join("\n", wrong));
     }
 
     [Fact]
+    public void Global_usings_live_only_in_GlobalUsings_cs_at_the_project_root()
+    {
+        var wrong = _files.Value.Where(f => f.HasGlobalUsings != IsGlobalUsingsFile(f)).Select(f => f.RelativePath).ToList();
+        Assert.True(wrong.Count == 0, "global using outside a root GlobalUsings.cs, or a GlobalUsings.cs without them:\n" + string.Join("\n", wrong));
+    }
+
+    [Fact]
     public void Each_file_is_named_after_its_type()
     {
-        var wrong = Files.Value.Where(f => !f.HasTopLevelStatements && f.TypeNames.Count > 0 && f.TypeNames[0] != Path.GetFileNameWithoutExtension(f.RelativePath))
+        var wrong = _files.Value.Where(f => !f.HasTopLevelStatements && f.TypeNames.Count > 0 && f.TypeNames[0] != Path.GetFileNameWithoutExtension(f.RelativePath))
             .Select(f => $"{f.RelativePath} holds {f.TypeNames[0]}")
             .ToList();
         Assert.True(wrong.Count == 0, "Files not named after their type:\n" + string.Join("\n", wrong));
@@ -62,14 +63,9 @@ public sealed class SourceLayoutTests
     public void Namespaces_follow_folders()
     {
         var wrong = new List<string>();
-        foreach (var file in Files.Value.Where(f => f.Namespace is not null))
+        foreach (var file in _files.Value.Where(f => f.Namespace is not null))
         {
-            var root = NamespaceExceptions.GetValueOrDefault(file.Project, file.Project);
-            var expected = file.ProjectFolder.Length == 0 ? root : root + "." + file.ProjectFolder.Replace('/', '.');
-            if (NamespaceExceptions.ContainsKey(file.Project))
-            {
-                expected = root;
-            }
+            var expected = file.ProjectFolder.Length == 0 ? file.Project : file.Project + "." + file.ProjectFolder.Replace('/', '.');
 
             if (file.Namespace != expected)
             {
@@ -83,8 +79,8 @@ public sealed class SourceLayoutTests
     [Fact]
     public void No_folder_has_a_technical_name()
     {
-        var wrong = Files.Value.SelectMany(f => f.ProjectFolder.Split('/', StringSplitOptions.RemoveEmptyEntries)
-                .Where(BannedFolders.Contains).Select(folder => $"{f.Project}: {folder}"))
+        var wrong = _files.Value.SelectMany(f => f.ProjectFolder.Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Where(_bannedFolders.Contains).Select(folder => $"{f.Project}: {folder}"))
             .Distinct(StringComparer.Ordinal)
             .ToList();
         Assert.True(wrong.Count == 0, "Folders named after a technical role, not a feature:\n" + string.Join("\n", wrong));
@@ -93,7 +89,7 @@ public sealed class SourceLayoutTests
     [Fact]
     public void No_folder_is_named_after_a_type_it_holds()
     {
-        var wrong = Files.Value.Where(f => f.ProjectFolder.Length > 0 && f.TypeNames.Contains(f.ProjectFolder.Split('/')[^1]))
+        var wrong = _files.Value.Where(f => f.ProjectFolder.Length > 0 && f.TypeNames.Contains(f.ProjectFolder.Split('/')[^1]))
             .Select(f => f.RelativePath)
             .ToList();
         Assert.True(wrong.Count == 0, "Folders named after a type they hold, which clashes with the namespace:\n" + string.Join("\n", wrong));
@@ -102,7 +98,7 @@ public sealed class SourceLayoutTests
     [Fact]
     public void Large_projects_keep_only_their_entry_point_at_the_root()
     {
-        var wrong = Files.Value.Where(f => f.IsProduction)
+        var wrong = _files.Value.Where(f => f.IsProduction)
             .GroupBy(f => f.Project)
             .Where(g => g.Count() > FlatProjectLimit)
             .SelectMany(g => g.Where(f => f.ProjectFolder.Length == 0 && !IsEntryPointFile(Path.GetFileName(f.RelativePath))))
@@ -116,9 +112,9 @@ public sealed class SourceLayoutTests
     {
         // FooTests.cs sits at the path of Foo.cs: tests/Sources.Tests/Application/CaptureSnapshot/AddressPolicyTests.cs
         // for src/Services/Sources/Sources.Application/CaptureSnapshot/AddressPolicy.cs.
-        var production = Files.Value.Where(f => f.IsProduction).ToList();
+        var production = _files.Value.Where(f => f.IsProduction).ToList();
         var wrong = new List<string>();
-        foreach (var test in Files.Value.Where(f => !f.IsProduction && f.RelativePath.EndsWith("Tests.cs", StringComparison.Ordinal)))
+        foreach (var test in _files.Value.Where(f => !f.IsProduction && f.RelativePath.EndsWith("Tests.cs", StringComparison.Ordinal)))
         {
             var subject = Path.GetFileNameWithoutExtension(test.RelativePath)[..^"Tests".Length];
             var area = test.Project[..^".Tests".Length];
@@ -135,9 +131,13 @@ public sealed class SourceLayoutTests
         Assert.True(wrong.Count == 0, "Tests that do not mirror their subject's path:\n" + string.Join("\n", wrong));
     }
 
+    /// <summary>The one file per project that may hold <c>global using</c> directives (and no types).</summary>
+    private static bool IsGlobalUsingsFile(SourceFile file) =>
+        file.ProjectFolder.Length == 0 && Path.GetFileName(file.RelativePath) == "GlobalUsings.cs";
+
     private sealed record SourceFile(
         string RelativePath, string Project, string ProjectFolder, bool IsProduction, string? Namespace, IReadOnlyList<string> TypeNames,
-        bool HasTopLevelStatements);
+        bool HasTopLevelStatements, bool HasGlobalUsings);
 
     private static List<SourceFile> LoadFiles()
     {
@@ -167,7 +167,8 @@ public sealed class SourceLayoutTests
                         top == "src",
                         namespaces.FirstOrDefault()?.Name.ToString(),
                         types,
-                        syntax.Members.OfType<GlobalStatementSyntax>().Any()));
+                        syntax.Members.OfType<GlobalStatementSyntax>().Any(),
+                        syntax.Usings.Any(u => u.GlobalKeyword.RawKind != (int)SyntaxKind.None)));
                 }
             }
         }

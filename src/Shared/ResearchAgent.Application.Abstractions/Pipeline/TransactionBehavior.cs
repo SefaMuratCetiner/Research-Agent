@@ -9,14 +9,14 @@ public sealed class TransactionBehavior<TRequest, TResponse>(IUnitOfWork unitOfW
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> nextStep, CancellationToken cancellationToken)
     {
         if (request is not IBaseCommand)
         {
-            return await next();
+            return await nextStep();
         }
 
-        var response = await next();
+        var response = await nextStep();
         if (response.IsSuccess)
         {
             await unitOfWork.CommitAsync(cancellationToken);

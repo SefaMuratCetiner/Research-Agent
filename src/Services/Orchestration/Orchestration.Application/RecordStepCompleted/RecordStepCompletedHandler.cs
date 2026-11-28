@@ -1,7 +1,7 @@
+using Orchestration.Application.Common;
 using Orchestration.Application.RunProgress;
-using Orchestration.Application.Shared;
+using Orchestration.Domain.Common;
 using Orchestration.Domain.ResearchRuns;
-using Orchestration.Domain.Shared;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Contracts.Steps;
 using ResearchAgent.SharedKernel;

@@ -1,12 +1,13 @@
 using Npgsql;
 using Orchestration.Adapters;
 using Orchestration.Application;
-using Orchestration.Application.Shared;
-using Orchestration.Domain.Shared;
+using Orchestration.Application.Common;
+using Orchestration.Domain.Common;
 using Orchestration.EntryPoints;
 using Orchestration.EntryPoints.RecoverExpiredLeases;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
+using ResearchAgent.ServiceDefaults;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Provenance.Application.Shared;
+using Provenance.Application.Common;
 using ResearchAgent.Application.Abstractions.Pipeline;
 
 namespace Provenance.Application;

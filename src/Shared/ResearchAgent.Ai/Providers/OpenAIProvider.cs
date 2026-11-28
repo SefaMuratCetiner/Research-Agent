@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Options;
 using OpenAI.Chat;
-using ResearchAgent.Ai.Abstractions.Shared;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
-using ResearchAgent.Ai.Shared;
+using ResearchAgent.Ai.Common;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Ai.Providers;

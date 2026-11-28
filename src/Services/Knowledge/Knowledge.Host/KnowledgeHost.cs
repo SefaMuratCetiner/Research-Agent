@@ -1,12 +1,13 @@
 using Knowledge.Adapters;
 using Knowledge.Application;
-using Knowledge.Application.Shared;
+using Knowledge.Application.Common;
 using Knowledge.EntryPoints;
 using Npgsql;
 using ResearchAgent.Ai;
-using ResearchAgent.Ai.Shared;
+using ResearchAgent.Ai.Common;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
+using ResearchAgent.ServiceDefaults;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 

@@ -1,6 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
-using Orchestration.Application.Shared;
+using Orchestration.Application.Common;
 
 namespace Orchestration.Adapters;
 

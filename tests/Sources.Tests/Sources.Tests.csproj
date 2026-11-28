@@ -1,4 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sources.Tests: unit tests for the Sources application and adapters (fetching, robots, quote matching). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\src\Services\Sources\Sources.Adapters\Sources.Adapters.csproj" />

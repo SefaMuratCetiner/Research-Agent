@@ -3,7 +3,7 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using ResearchAgent.SharedKernel;
 using Sources.Application.CaptureSnapshot;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Adapters;
 
@@ -13,13 +13,13 @@ namespace Sources.Adapters;
 /// </summary>
 public sealed class HtmlContentExtractor : IContentExtractor
 {
-    private static readonly HashSet<string> Removed = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> _removed = new(StringComparer.OrdinalIgnoreCase)
     {
         "script", "style", "noscript", "template", "svg", "canvas", "iframe", "object", "embed", "form", "button",
         "select", "input", "textarea", "nav", "footer", "aside", "dialog", "menu",
     };
 
-    private static readonly HashSet<string> Blocks = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> _blocks = new(StringComparer.OrdinalIgnoreCase)
     {
         "p", "div", "section", "article", "main", "header", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "dl",
         "dt", "dd", "blockquote", "pre", "table", "tr", "figure", "figcaption", "address", "hr", "br", "caption",
@@ -40,7 +40,7 @@ public sealed class HtmlContentExtractor : IContentExtractor
             document.Title,
             document.QuerySelector("h1")?.TextContent) ?? page.FinalUrl.Host;
 
-        foreach (var element in document.All.Where(e => Removed.Contains(e.LocalName) || IsHidden(e)).ToList())
+        foreach (var element in document.All.Where(e => _removed.Contains(e.LocalName) || IsHidden(e)).ToList())
         {
             element.Remove();
         }
@@ -70,7 +70,7 @@ public sealed class HtmlContentExtractor : IContentExtractor
                     builder.Append(text.Data);
                     break;
                 case IElement element:
-                    var block = Blocks.Contains(element.LocalName);
+                    var block = _blocks.Contains(element.LocalName);
                     if (block)
                     {
                         builder.Append('\n');

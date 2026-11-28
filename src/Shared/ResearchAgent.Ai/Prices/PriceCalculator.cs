@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
-using ResearchAgent.Ai.Shared;
+using ResearchAgent.Ai.Common;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Ai.Prices;

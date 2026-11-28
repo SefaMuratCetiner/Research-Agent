@@ -23,7 +23,7 @@ Each service has its own Postgres database and follows the same rings: `Domain` 
 (use cases and ports, no framework or vendor packages), `Adapters`, `EntryPoints`, `Host` (the composition root).
 `tests/Architecture.Tests` enforces this on the compiled assemblies.
 
-Shared code in `src/Shared`: `SharedKernel` (Result, Error, Money, clock, ids), `Contracts` (messages and internal HTTP
+Shared code in `src/Shared`: `SharedKernel` (Result, AppError, Money, clock, ids), `Contracts` (messages and internal HTTP
 shapes), `Application.Abstractions` (mediator, unit of work, outbox, message handler ports), `Persistence`
 (Dapper/Npgsql unit of work with outbox and inbox, migration runner), `Messaging` (RabbitMQ topology, outbox relay,
 consumer with retry queues and dead-letter queue, replay), `Ai.Abstractions` and `Ai` (Anthropic and OpenAI providers
@@ -115,7 +115,7 @@ before the first real run**, and the Tavily credit price (`SearchCostUsd`, 0.008
 
 ## Code conventions
 
-- **Layout.** Code is grouped by feature (`StartResearchRun/`, `CaptureSnapshot/`), with `Shared/` for what several
+- **Layout.** Code is grouped by feature (`StartResearchRun/`, `CaptureSnapshot/`), with `Common/` for what several
   features use. Folders are never technical (`Abstractions`, `Features`, `Http`, `Jobs`, `Helpers` and the like are
   rejected by `SourceLayoutTests`). A project with more than 15 files keeps only its registration entry point
   (`ApplicationModule`, `*Host`, `Program`) at the root. One top-level type per file, named after it; generic siblings
@@ -136,6 +136,19 @@ before the first real run**, and the Tavily credit price (`SearchCostUsd`, 0.008
 - **Timeouts.** Every SQL command times out after 30 s and every connection open after 10 s (set on the data source).
   Every RabbitMQ publish waits at most `Messaging:PublishTimeoutSeconds` (10 s) for its broker confirmation.
 - **Decisions.** Architecture decision records live in [docs/adr](docs/adr/README.md).
+
+## Verify
+
+```bash
+dotnet build ResearchAgentV4.slnx                                      # 0 errors; every warning is an error
+dotnet build ResearchAgentV4.slnx -p:ContinuousIntegrationBuild=true   # CI build: locked restore from packages.lock.json
+dotnet format ResearchAgentV4.slnx --verify-no-changes
+dotnet test --solution ResearchAgentV4.slnx
+```
+
+Build rules live in `Directory.Build.props` (plus `src/` and `tests/` files that import it), package versions only in
+`Directory.Packages.props`, style rules in `.editorconfig`. Each `.csproj` sets its own `TargetFramework` and
+`LangVersion`. Commit the `packages.lock.json` files; after changing a package run `dotnet restore --force-evaluate`.
 
 ## Tests
 

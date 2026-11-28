@@ -1,11 +1,12 @@
 using Npgsql;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
+using ResearchAgent.ServiceDefaults;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 using Sources.Adapters;
 using Sources.Application;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 using Sources.EntryPoints;
 
 namespace Sources.Host;

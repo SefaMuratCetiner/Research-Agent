@@ -19,8 +19,8 @@ public sealed class ElasticsearchCertificates
     /// <summary>Names the collector and the host use to reach Elasticsearch.</summary>
     public static readonly string[] DnsNames = ["elasticsearch", "localhost", "host.docker.internal"];
 
-    private static readonly TimeSpan Lifetime = TimeSpan.FromDays(730);
-    private static readonly TimeSpan RenewBefore = TimeSpan.FromDays(30);
+    private static readonly TimeSpan _lifetime = TimeSpan.FromDays(730);
+    private static readonly TimeSpan _renewBefore = TimeSpan.FromDays(30);
 
     private ElasticsearchCertificates(string directory) => Directory = directory;
 
@@ -55,7 +55,7 @@ public sealed class ElasticsearchCertificates
         {
             using var server = X509Certificate2.CreateFromPemFile(Path.Combine(Directory, CertificateFile), Path.Combine(Directory, KeyFile));
             using var authority = LoadAuthority();
-            return server.NotAfter.ToUniversalTime() > (now + RenewBefore).UtcDateTime
+            return server.NotAfter.ToUniversalTime() > (now + _renewBefore).UtcDateTime
                 && DnsNames.All(name => server.MatchesHostname(name))
                 && IsSignedBy(server, authority);
         }
@@ -75,7 +75,7 @@ public sealed class ElasticsearchCertificates
         caRequest.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, true, 0, true));
         caRequest.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign, true));
         caRequest.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(caRequest.PublicKey, false));
-        using var authority = caRequest.CreateSelfSigned(notBefore, now + Lifetime + TimeSpan.FromDays(1));
+        using var authority = caRequest.CreateSelfSigned(notBefore, now + _lifetime + TimeSpan.FromDays(1));
 
         using var serverKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var request = new CertificateRequest("CN=elasticsearch", serverKey, HashAlgorithmName.SHA256);
@@ -91,7 +91,7 @@ public sealed class ElasticsearchCertificates
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid("1.3.6.1.5.5.7.3.1")], false));
         request.CertificateExtensions.Add(X509AuthorityKeyIdentifierExtension.CreateFromCertificate(authority, true, false));
-        using var server = request.Create(authority, notBefore, now + Lifetime, RandomNumberGenerator.GetBytes(16));
+        using var server = request.Create(authority, notBefore, now + _lifetime, RandomNumberGenerator.GetBytes(16));
 
         File.WriteAllText(Path.Combine(Directory, KeyFile), serverKey.ExportPkcs8PrivateKeyPem());
         File.WriteAllText(Path.Combine(Directory, CertificateFile), server.ExportCertificatePem());

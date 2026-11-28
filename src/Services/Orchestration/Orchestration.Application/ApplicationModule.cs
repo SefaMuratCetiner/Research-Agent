@@ -1,8 +1,8 @@
 using System.Diagnostics;
+using Orchestration.Application.Common;
 using Orchestration.Application.RunProgress;
-using Orchestration.Application.Shared;
+using Orchestration.Domain.Common;
 using Orchestration.Domain.ResearchRuns;
-using Orchestration.Domain.Shared;
 using ResearchAgent.Application.Abstractions.Pipeline;
 
 namespace Orchestration.Application;

@@ -27,7 +27,7 @@ public sealed class ModelCallStore(NpgsqlDataSource dataSource) : IModelCallStor
                 Money.FromUsd(row.CostUsd), row.LatencyMs, row.CreatedAt);
     }
 
-    public async Task SaveAsync(StoredModelCall call, CancellationToken cancellationToken)
+    public async Task SaveAsync(StoredModelCall modelCall, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition(
@@ -38,8 +38,16 @@ public sealed class ModelCallStore(NpgsqlDataSource dataSource) : IModelCallStor
             """,
             new
             {
-                call.CallKey, call.Purpose, call.Provider, call.Model, call.ResponseText, call.InputTokens, call.OutputTokens,
-                CostUsd = call.Cost.Usd, LatencyMs = call.LatencyMilliseconds, call.CreatedAt,
+                modelCall.CallKey,
+                modelCall.Purpose,
+                modelCall.Provider,
+                modelCall.Model,
+                modelCall.ResponseText,
+                modelCall.InputTokens,
+                modelCall.OutputTokens,
+                CostUsd = modelCall.Cost.Usd,
+                LatencyMs = modelCall.LatencyMilliseconds,
+                modelCall.CreatedAt,
             }, cancellationToken: cancellationToken));
     }
 

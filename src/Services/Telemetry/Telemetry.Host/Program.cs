@@ -1,5 +1,6 @@
 using Npgsql;
 using ResearchAgent.Persistence;
+using ResearchAgent.ServiceDefaults;
 using ResearchAgent.Web;
 using Telemetry.Adapters;
 using Telemetry.Application;

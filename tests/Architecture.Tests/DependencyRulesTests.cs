@@ -9,10 +9,10 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class DependencyRulesTests
 {
-    private static readonly string[] Services = ["Orchestration", "AgentExecution", "Sources", "Knowledge", "Provenance", "Telemetry"];
+    private static readonly string[] _services = ["Orchestration", "AgentExecution", "Sources", "Knowledge", "Provenance", "Telemetry"];
 
     /// <summary>What a core (domain or application ring) may never see.</summary>
-    private static readonly string[] Infrastructure =
+    private static readonly string[] _infrastructure =
     [
         "Npgsql", "Dapper", "RabbitMQ", "Microsoft.AspNetCore", "Microsoft.Extensions.DependencyInjection", "Microsoft.Extensions.Options",
         "Microsoft.Extensions.Hosting", "Microsoft.Extensions.Configuration", "Microsoft.Extensions.Logging", "Anthropic", "OpenAI", "AngleSharp", "Pgvector", "OpenTelemetry",
@@ -31,7 +31,7 @@ public sealed class DependencyRulesTests
     public void Cores_do_not_depend_on_infrastructure(string assembly)
     {
         var loaded = Load(assembly);
-        var result = Types.InAssembly(loaded).ShouldNot().HaveDependencyOnAny(Infrastructure.Where(n => n != assembly).ToArray()).GetResult();
+        var result = Types.InAssembly(loaded).ShouldNot().HaveDependencyOnAny(_infrastructure.Where(n => n != assembly).ToArray()).GetResult();
         Assert.True(result.IsSuccessful, Describe(result));
 
         // ResearchAgent.Ai is a prefix of the ports' namespace (ResearchAgent.Ai.Abstractions), so check the assembly reference.
@@ -52,7 +52,7 @@ public sealed class DependencyRulesTests
     public static TheoryData<string, string> InwardRules()
     {
         var data = new TheoryData<string, string>();
-        foreach (var service in Services)
+        foreach (var service in _services)
         {
             data.Add($"{service}.Application", $"{service}.Adapters");
             data.Add($"{service}.Application", $"{service}.EntryPoints");
@@ -82,9 +82,9 @@ public sealed class DependencyRulesTests
     public static TheoryData<string, string> ServicePairs()
     {
         var data = new TheoryData<string, string>();
-        foreach (var a in Services)
+        foreach (var a in _services)
         {
-            foreach (var b in Services.Where(b => b != a))
+            foreach (var b in _services.Where(b => b != a))
             {
                 data.Add(a, b);
             }
@@ -113,7 +113,7 @@ public sealed class DependencyRulesTests
     public void Only_the_ai_adapter_uses_the_provider_sdks()
     {
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name is { } n && n.Contains('.') && !n.StartsWith("ResearchAgent.Ai", StringComparison.Ordinal)
-                     && Services.Any(s => n.StartsWith(s + ".", StringComparison.Ordinal))))
+                     && _services.Any(s => n.StartsWith(s + ".", StringComparison.Ordinal))))
         {
             var result = Types.InAssembly(assembly).ShouldNot().HaveDependencyOnAny("Anthropic", "OpenAI").GetResult();
             Assert.True(result.IsSuccessful, assembly.GetName().Name + ": " + Describe(result));

@@ -12,12 +12,12 @@ public sealed class TelemetryBehavior<TRequest, TResponse>(UseCaseOptions option
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> nextStep, CancellationToken cancellationToken)
     {
         using var activity = options.ActivitySource.StartActivity(typeof(TRequest).Name);
         try
         {
-            var response = await next();
+            var response = await nextStep();
             if (response.IsFailure)
             {
                 activity?.SetTag("error.code", response.Error.Code);

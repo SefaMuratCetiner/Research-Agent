@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Orchestration.Application.Common;
 using Orchestration.Application.GetRunStatus;
-using Orchestration.Application.Shared;
-using Orchestration.EntryPoints.Shared;
+using Orchestration.EntryPoints.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Web;
 

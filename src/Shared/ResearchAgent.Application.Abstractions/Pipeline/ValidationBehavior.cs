@@ -9,12 +9,12 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    public Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> nextStep, CancellationToken cancellationToken)
     {
         var failures = validators.SelectMany(v => v.Validate(request)).ToList();
         if (failures.Count == 0)
         {
-            return next();
+            return nextStep();
         }
 
         var error = options.InvalidRequest with { Message = string.Join("; ", failures.Select(f => $"{f.Field}: {f.Message}")) };

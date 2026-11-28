@@ -1,4 +1,4 @@
-using Knowledge.Application.Shared;
+using Knowledge.Application.Common;
 using ResearchAgent.Ai.Abstractions.Embeddings;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Contracts.Knowledge;

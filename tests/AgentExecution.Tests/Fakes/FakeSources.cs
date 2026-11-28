@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using AgentExecution.Application.Shared;
+using AgentExecution.Application.Common;
 using ResearchAgent.Contracts.Sources;
 using ResearchAgent.SharedKernel;
 

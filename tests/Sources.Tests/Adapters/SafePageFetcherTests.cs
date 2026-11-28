@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Sources.Adapters;
-using Sources.Application.Shared;
+using Sources.Application.Common;
 
 namespace Sources.Tests.Adapters;
 

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Application ring of Telemetry ingest: turns OTLP JSON into request/response and error records. BCL only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.SharedKernel\ResearchAgent.SharedKernel.csproj" />
   </ItemGroup>

@@ -62,11 +62,11 @@ public sealed partial class FakeModels
                 "research_report" => Report(prompt),
                 _ => throw new InvalidOperationException("Unexpected schema " + schema),
             };
-            return new ProviderResponse(JsonSerializer.Serialize(answer, Json), 500, 200);
+            return new ProviderResponse(JsonSerializer.Serialize(answer, _json), 500, 200);
         }
     }
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
     private static object Plan(string prompt)
     {

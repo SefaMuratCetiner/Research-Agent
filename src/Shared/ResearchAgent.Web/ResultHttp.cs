@@ -18,7 +18,7 @@ public static class ResultHttp
         _ => StatusCodes.Status500InternalServerError,
     };
 
-    public static IResult Problem(Error error) =>
+    public static IResult Problem(AppError error) =>
         Results.Problem(
             title: error.Code,
             detail: error.Message,

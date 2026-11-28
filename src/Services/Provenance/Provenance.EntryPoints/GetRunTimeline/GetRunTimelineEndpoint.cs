@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Provenance.Application.GetRunTimeline;
-using Provenance.EntryPoints.Shared;
+using Provenance.EntryPoints.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Web;
 

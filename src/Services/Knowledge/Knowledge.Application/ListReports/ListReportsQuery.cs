@@ -1,4 +1,4 @@
-using Knowledge.Application.Shared;
+using Knowledge.Application.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
 
 namespace Knowledge.Application.ListReports;

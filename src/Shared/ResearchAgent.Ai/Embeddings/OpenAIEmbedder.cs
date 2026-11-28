@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Options;
 using OpenAI.Embeddings;
 using ResearchAgent.Ai.Abstractions.Embeddings;
+using ResearchAgent.Ai.Common;
 using ResearchAgent.Ai.Prices;
-using ResearchAgent.Ai.Shared;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Ai.Embeddings;

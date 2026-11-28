@@ -1,4 +1,4 @@
-using Orchestration.Application.Shared;
+using Orchestration.Application.Common;
 
 namespace Orchestration.Application.GetRunEvents;
 

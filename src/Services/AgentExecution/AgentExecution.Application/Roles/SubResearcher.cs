@@ -1,5 +1,5 @@
-using AgentExecution.Application.Shared;
-using ResearchAgent.Ai.Abstractions.Shared;
+using AgentExecution.Application.Common;
+using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.TextGeneration;
 using ResearchAgent.Contracts.Runs;
 using ResearchAgent.Contracts.Sources;

@@ -1,5 +1,5 @@
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.Contracts.Runs;
-using ResearchAgent.Contracts.Shared;
 
 namespace ResearchAgent.Contracts.Steps;
 

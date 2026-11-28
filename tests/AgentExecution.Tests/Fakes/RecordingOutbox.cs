@@ -1,5 +1,5 @@
 using ResearchAgent.Application.Abstractions.Transactions;
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 
 namespace AgentExecution.Tests.Fakes;
 

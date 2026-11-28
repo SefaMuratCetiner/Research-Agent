@@ -1,4 +1,4 @@
-using ResearchAgent.Contracts.Shared;
+using ResearchAgent.Contracts.Common;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.Application.Abstractions.MessageHandling;
