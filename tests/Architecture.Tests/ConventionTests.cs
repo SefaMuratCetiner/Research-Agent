@@ -21,7 +21,7 @@ public sealed partial class ConventionTests
         "Sources.Application", "Sources.EntryPoints", "Sources.Host",
         "Knowledge.Application", "Knowledge.EntryPoints", "Knowledge.Host",
         "Provenance.Application", "Provenance.EntryPoints", "Provenance.Host",
-        "Telemetry.Application", "Telemetry.Host",
+        "Telemetry.Application", "Telemetry.EntryPoints", "Telemetry.Host",
         "ResearchAgent.SharedKernel", "ResearchAgent.Ai.Abstractions", "ResearchAgent.Application.Abstractions",
     ];
 

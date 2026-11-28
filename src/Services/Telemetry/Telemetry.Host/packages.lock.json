@@ -167,6 +167,13 @@
           "ResearchAgent.SharedKernel": "[1.0.0, )"
         }
       },
+      "telemetry.entrypoints": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Web": "[1.0.0, )",
+          "Telemetry.Application": "[1.0.0, )"
+        }
+      },
       "Dapper": {
         "type": "CentralTransitive",
         "requested": "[2.1.100, )",

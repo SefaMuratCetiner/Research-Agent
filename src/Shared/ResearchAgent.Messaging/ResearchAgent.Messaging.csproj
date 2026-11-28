@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Reusable adapter: RabbitMQ topology, outbox relay, consumers with inbox, retries and dead-letter queues. -->
+  <!-- Reusable adapter, one role: the RabbitMQ transport (topology, outbox relay, consumer with inbox, retries, dead letters). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14</LangVersion>

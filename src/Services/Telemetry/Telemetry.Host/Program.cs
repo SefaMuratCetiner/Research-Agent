@@ -4,6 +4,7 @@ using ResearchAgent.ServiceDefaults;
 using ResearchAgent.Web;
 using Telemetry.Adapters;
 using Telemetry.Application;
+using Telemetry.EntryPoints.Common;
 
 const string databaseName = "telemetry-db";
 
@@ -23,7 +24,7 @@ builder.Services.AddSingleton(_ =>
 });
 builder.Services.AddSingleton<ITelemetryStore, TelemetryStore>();
 builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>(PostgresHealthCheck.Name, tags: ["ready"], timeout: TimeSpan.FromSeconds(2));
-builder.Services.AddEndpoints(typeof(Program).Assembly);
+builder.Services.AddEndpoints(typeof(OtlpGroup).Assembly);
 
 var app = builder.Build();
 await MigrationRunner.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(), AdaptersModule.MigrationsAssembly, CancellationToken.None);

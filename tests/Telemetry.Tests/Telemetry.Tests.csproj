@@ -11,6 +11,6 @@
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Services\Telemetry\Telemetry.Application\Telemetry.Application.csproj" />
+    <ProjectReference Include="..\..\src\Services\Telemetry\Telemetry.EntryPoints\Telemetry.EntryPoints.csproj" />
   </ItemGroup>
 </Project>

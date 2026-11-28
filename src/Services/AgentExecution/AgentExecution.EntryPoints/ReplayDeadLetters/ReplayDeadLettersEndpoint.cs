@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using ResearchAgent.Application.Abstractions.Transactions;
-using ResearchAgent.Messaging;
-using ResearchAgent.SharedKernel;
+using ResearchAgent.Application.Abstractions.DeadLetters;
+using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Web;
 
 namespace AgentExecution.EntryPoints.ReplayDeadLetters;
@@ -15,9 +14,7 @@ namespace AgentExecution.EntryPoints.ReplayDeadLetters;
 public sealed class ReplayDeadLettersEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapPost("/admin/dead-letters/replay", async (
-                int? max, DeadLetterReplayer replayer, IOutbox outbox, IUnitOfWork unitOfWork, ICurrentCaller caller, IClock clock,
-                CancellationToken cancellationToken) =>
-            TypedResults.Ok(await replayer.ReplayAndRecordAsync(Math.Clamp(max ?? 100, 1, 1000), outbox, unitOfWork, caller, clock, cancellationToken)))
+        app.MapPost("/admin/dead-letters/replay", async (int? max, ISender sender, CancellationToken cancellationToken) =>
+                (await sender.Send(new ReplayDeadLettersCommand(max), cancellationToken)).ToHttp(r => TypedResults.Ok(r)))
             .WithTags("Admin");
 }

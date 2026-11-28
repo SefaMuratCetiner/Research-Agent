@@ -27,5 +27,5 @@ Resume is cheap and calls are debuggable. Agent Execution is no longer storage-f
 
 ## Fixes (2026-11-27)
 
-- Fixed: `model_calls` rows older than 30 days are deleted by the retention job (`RetentionJob`, rule in `AgentExecutionHost`).
+- Fixed: `model_calls` rows older than 30 days are deleted by the retention job (`RetentionJob` in `ResearchAgent.Persistence`, rule in `AgentExecutionHost`).
 - Mitigated: attempts of one step now share one budget in `step_budgets`, so two attempts running at once can never spend past the step cap together, and the step is charged everything any attempt spent or still holds. A call in flight in both attempts can still be paid twice inside that cap.

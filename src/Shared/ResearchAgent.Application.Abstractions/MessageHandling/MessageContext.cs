@@ -7,5 +7,6 @@ namespace ResearchAgent.Application.Abstractions.MessageHandling;
 /// <param name="CorrelationId">The business correlation id the message travelled with.</param>
 /// <param name="Actor">Who caused the message, when the producer knew; <c>null</c> for system work.</param>
 /// <param name="TraceId">The W3C trace id of the consumer span, when traced.</param>
+/// <param name="LastDelivery">No retry follows this delivery: a failure now goes to the dead-letter queue.</param>
 public sealed record MessageContext(
-    Guid MessageId, string MessageType, int DeliveryAttempt, Guid? CorrelationId, string? Actor = null, string? TraceId = null);
+    Guid MessageId, string MessageType, int DeliveryAttempt, Guid? CorrelationId, string? Actor = null, string? TraceId = null, bool LastDelivery = false);

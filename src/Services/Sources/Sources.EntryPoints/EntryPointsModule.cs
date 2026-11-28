@@ -1,10 +1,9 @@
-using Microsoft.Extensions.DependencyInjection;
-using ResearchAgent.Web;
+using System.Reflection;
 
 namespace Sources.EntryPoints;
 
+/// <summary>Marks the entry-point ring for the host, which registers its endpoints, consumers and jobs.</summary>
 public static class EntryPointsModule
 {
-    public static IServiceCollection AddSourcesEntryPoints(this IServiceCollection services) =>
-        services.AddEndpoints(typeof(EntryPointsModule).Assembly);
+    public static Assembly Assembly => typeof(EntryPointsModule).Assembly;
 }

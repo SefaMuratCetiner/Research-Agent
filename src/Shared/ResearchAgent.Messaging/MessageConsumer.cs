@@ -143,7 +143,7 @@ public sealed partial class MessageConsumer(
                 scope.ServiceProvider.GetRequiredService<CallerContext>().Set(actor);
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<UnitOfWork>();
                 unitOfWork.RecordProcessed(messageId, options.ServiceName);
-                var result = await handler(scope.ServiceProvider, message, new MessageContext(messageId, type, attempt, correlationId, actor, activity?.TraceId.ToString()), stoppingToken);
+                var result = await handler(scope.ServiceProvider, message, new MessageContext(messageId, type, attempt, correlationId, actor, activity?.TraceId.ToString(), LastDelivery: attempt > options.RetryDelaysSeconds.Length), stoppingToken);
                 outcome = DeliveryPolicy.For(result);
                 if (outcome == DeliveryOutcome.Acknowledge)
                 {

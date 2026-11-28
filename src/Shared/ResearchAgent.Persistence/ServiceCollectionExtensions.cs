@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Npgsql;
 using ResearchAgent.Application.Abstractions.Callers;
 using ResearchAgent.Application.Abstractions.Correlation;
@@ -53,6 +54,34 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IOutbox>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IDbSession>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddHealthChecks().AddCheck<PostgresHealthCheck>(PostgresHealthCheck.Name, tags: ["ready"], timeout: TimeSpan.FromSeconds(2));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the retention job with the outbox and inbox rules. Call it again with more rules for a service's
+    /// own tables; the job and the default rules are added once.
+    /// </summary>
+    public static IServiceCollection AddRetention(this IServiceCollection services, Action<RetentionOptions> configure, params RetentionRule[] extra)
+    {
+        if (!services.Any(d => d.ServiceType == typeof(RetentionJob)))
+        {
+            services.AddOptions<RetentionOptions>().BindConfiguration(RetentionOptions.SectionName).Configure(configure)
+                .ValidateDataAnnotations().ValidateOnStart();
+            services.AddSingleton<RetentionJob>();
+            services.AddHostedService(sp => sp.GetRequiredService<RetentionJob>());
+            services.AddSingleton(sp => new RetentionRule(
+                "outbox", "published_at IS NOT NULL AND published_at < @Cutoff",
+                TimeSpan.FromDays(sp.GetRequiredService<IOptions<RetentionOptions>>().Value.OutboxDays)));
+            services.AddSingleton(sp => new RetentionRule(
+                "inbox", "processed_at < @Cutoff",
+                TimeSpan.FromDays(sp.GetRequiredService<IOptions<RetentionOptions>>().Value.InboxDays)));
+        }
+
+        foreach (var rule in extra)
+        {
+            services.AddSingleton(rule);
+        }
+
         return services;
     }
 }

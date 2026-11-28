@@ -92,7 +92,7 @@ public sealed class DependencyRulesTests
 
     /// <summary>
     /// Presentation is a thin driving adapter: it sends use cases and maps their results. It never sees the domain
-    /// (domain types never cross a transport) and never reaches data access or vendor SDKs itself.
+    /// (domain types never cross a transport) and never reaches data access, the message transport or vendor SDKs.
     /// </summary>
     [Theory]
     [MemberData(nameof(Services))]
@@ -104,9 +104,27 @@ public sealed class DependencyRulesTests
         }
 
         var result = Types.InAssembly(loaded).ShouldNot()
-            .HaveDependencyOnAny($"{service}.Domain", "Npgsql", "Dapper", "Pgvector", "ResearchAgent.Persistence", "Anthropic", "OpenAI", "AngleSharp")
+            .HaveDependencyOnAny($"{service}.Domain", "Npgsql", "Dapper", "Pgvector", "ResearchAgent.Persistence", "ResearchAgent.Messaging", "RabbitMQ",
+                "Anthropic", "OpenAI", "AngleSharp")
             .GetResult();
         Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    /// <summary>Only the host is a composition root: no other ring of a service registers services in DI.</summary>
+    [Theory]
+    [MemberData(nameof(Services))]
+    public void Only_the_host_wires_dependencies(string service)
+    {
+        foreach (var ring in new[] { "Domain", "Application", "Adapters", "EntryPoints" })
+        {
+            if (TryLoad($"{service}.{ring}") is not { } loaded)
+            {
+                continue;
+            }
+
+            var result = Types.InAssembly(loaded).ShouldNot().HaveDependencyOn("Microsoft.Extensions.DependencyInjection.IServiceCollection").GetResult();
+            Assert.True(result.IsSuccessful, $"{service}.{ring}: " + Describe(result));
+        }
     }
 
     public static TheoryData<string, string> ServicePairs()

@@ -1,7 +1,5 @@
 using System.Reflection;
 using Dapper;
-using Knowledge.Application.Common;
-using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Pgvector.Dapper;
 
@@ -16,11 +14,5 @@ public static class AdaptersModule
     {
         builder.UseVector();
         SqlMapper.AddTypeHandler(new VectorTypeHandler());
-    }
-
-    public static IServiceCollection AddKnowledgeAdapters(this IServiceCollection services)
-    {
-        services.AddScoped<IKnowledgeStore, KnowledgeStore>();
-        return services;
     }
 }

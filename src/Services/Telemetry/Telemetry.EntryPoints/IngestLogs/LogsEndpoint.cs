@@ -1,8 +1,12 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using ResearchAgent.Web;
 using Telemetry.Application;
+using Telemetry.EntryPoints.Common;
 
-namespace Telemetry.Host;
+namespace Telemetry.EntryPoints.IngestLogs;
 
 /// <summary>POST /v1/logs: stores error log records.</summary>
 public sealed class LogsEndpoint : IEndpoint<OtlpGroup>

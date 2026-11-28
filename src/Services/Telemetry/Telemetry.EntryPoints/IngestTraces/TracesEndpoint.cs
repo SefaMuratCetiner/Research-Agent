@@ -1,8 +1,12 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using ResearchAgent.Web;
 using Telemetry.Application;
+using Telemetry.EntryPoints.Common;
 
-namespace Telemetry.Host;
+namespace Telemetry.EntryPoints.IngestTraces;
 
 /// <summary>POST /v1/traces: stores the model exchanges and errors found in the spans.</summary>
 public sealed class TracesEndpoint : IEndpoint<OtlpGroup>

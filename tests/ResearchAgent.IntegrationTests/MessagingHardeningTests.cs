@@ -5,8 +5,9 @@ using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using ResearchAgent.Application.Abstractions.DeadLetters;
 using ResearchAgent.Application.Abstractions.Transactions;
-using ResearchAgent.Messaging;
+using ResearchAgent.Persistence;
 using ResearchAgent.SharedKernel;
 
 namespace ResearchAgent.IntegrationTests;

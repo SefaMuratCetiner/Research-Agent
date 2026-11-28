@@ -6,6 +6,7 @@
     <ContainerRepository>researchagent/telemetry-ingest</ContainerRepository>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Telemetry.EntryPoints\Telemetry.EntryPoints.csproj" />
     <ProjectReference Include="..\Telemetry.Adapters\Telemetry.Adapters.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />

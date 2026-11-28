@@ -5,8 +5,10 @@ using ResearchAgent.ServiceDefaults;
 using ResearchAgent.SharedKernel;
 using ResearchAgent.Web;
 using Sources.Adapters;
-using Sources.Application;
+using Sources.Application.CaptureSnapshot;
 using Sources.Application.Common;
+using Sources.Application.SearchWeb;
+using Sources.Application;
 using Sources.EntryPoints;
 
 namespace Sources.Host;
@@ -51,9 +53,16 @@ public static class SourcesHost
             messaging.ConnectionString = configuration.GetConnectionString("rabbitmq") ?? messaging.ConnectionString;
             messaging.ServiceName = ServiceName;
         });
-        services.AddSourcesAdapters(tavily, fetch);
+        services.AddSingleton(tavily);
+        services.AddSingleton(fetch);
+        services.AddHttpClient<IWebSearch, TavilySearch>(c => c.Timeout = TimeSpan.FromSeconds(tavily.TimeoutSeconds));
+        services.AddSingleton<SafePageFetcher>();
+        services.AddSingleton<IPageFetcher>(sp => sp.GetRequiredService<SafePageFetcher>());
+        services.AddSingleton<IRobotsPolicy, RobotsPolicy>();
+        services.AddSingleton<IContentExtractor, HtmlContentExtractor>();
+        services.AddScoped<ISnapshotStore, SnapshotStore>();
         services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
-        services.AddSourcesEntryPoints();
+        services.AddEndpoints(EntryPointsModule.Assembly);
         services.AddProblemDetailsDefaults();
         return builder;
     }

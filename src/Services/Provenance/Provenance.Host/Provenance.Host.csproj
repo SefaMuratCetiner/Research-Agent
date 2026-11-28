@@ -9,6 +9,7 @@
     <ProjectReference Include="..\Provenance.EntryPoints\Provenance.EntryPoints.csproj" />
     <ProjectReference Include="..\Provenance.Adapters\Provenance.Adapters.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Web\ResearchAgent.Web.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>

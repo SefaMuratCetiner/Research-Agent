@@ -1,10 +1,14 @@
 using Npgsql;
 using Orchestration.Adapters;
-using Orchestration.Application;
 using Orchestration.Application.Common;
+using Orchestration.Application;
 using Orchestration.Domain.Common;
-using Orchestration.EntryPoints;
+using Orchestration.EntryPoints.RecordStepCompleted;
+using Orchestration.EntryPoints.RecordStepFailed;
+using Orchestration.EntryPoints.RecordStepStarted;
 using Orchestration.EntryPoints.RecoverExpiredLeases;
+using Orchestration.EntryPoints;
+using ResearchAgent.Contracts.Steps;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.ServiceDefaults;
@@ -65,9 +69,19 @@ public static class OrchestrationHost
             services.AddScoped(service, implementation);
         }
 
-        services.AddOrchestrationAdapters();
-        services.AddOrchestrationEntryPoints(leaseRecovery);
-
+        services.AddScoped<IResearchRunRepository, ResearchRunRepository>();
+        services.AddScoped<IRunEventLog, RunEventLog>();
+        services.AddSingleton<IRunQueries, RunQueries>();
+        services.AddSingleton<RunEventSignal>();
+        services.AddSingleton<IRunEventSignal>(sp => sp.GetRequiredService<RunEventSignal>());
+        services.AddHostedService(sp => sp.GetRequiredService<RunEventSignal>());
+        services.AddEndpoints(EntryPointsModule.Assembly);
+        services.AddMessageHandler<AgentStepCompletedV1, AgentStepCompletedConsumer>();
+        services.AddMessageHandler<AgentStepFailedV1, AgentStepFailedConsumer>();
+        services.AddMessageHandler<AgentStepStartedV1, AgentStepStartedConsumer>();
+        services.AddSingleton(leaseRecovery);
+        services.AddSingleton<LeaseRecoveryJob>();
+        services.AddHostedService(sp => sp.GetRequiredService<LeaseRecoveryJob>());
         services.AddProblemDetailsDefaults();
         services.AddOpenApi();
         return builder;

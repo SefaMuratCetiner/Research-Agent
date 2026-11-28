@@ -1,14 +1,18 @@
 using AgentExecution.Adapters;
-using AgentExecution.Application;
 using AgentExecution.Application.Common;
 using AgentExecution.Application.ExecuteStep;
+using AgentExecution.Application;
+using AgentExecution.EntryPoints.ExecuteStep;
+using AgentExecution.EntryPoints.RecordRunFinished;
 using AgentExecution.EntryPoints;
 using Npgsql;
-using ResearchAgent.Ai;
 using ResearchAgent.Ai.Abstractions.Budget;
 using ResearchAgent.Ai.Abstractions.Common;
 using ResearchAgent.Ai.Abstractions.ModelCalls;
 using ResearchAgent.Ai.Abstractions.Usage;
+using ResearchAgent.Ai;
+using ResearchAgent.Contracts.Runs;
+using ResearchAgent.Contracts.Steps;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.ServiceDefaults;
@@ -82,7 +86,13 @@ public static class AgentExecutionHost
         }
 
         services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
-        services.AddAgentExecutionEntryPoints();
+        services.AddEndpoints(EntryPointsModule.Assembly);
+        services.AddMessageHandler<ExecutePlannerV1, StepCommandConsumer<ExecutePlannerV1>>();
+        services.AddMessageHandler<ExecuteSubResearcherV1, StepCommandConsumer<ExecuteSubResearcherV1>>();
+        services.AddMessageHandler<ExecuteVerifierV1, StepCommandConsumer<ExecuteVerifierV1>>();
+        services.AddMessageHandler<ExecuteSynthesizerV1, StepCommandConsumer<ExecuteSynthesizerV1>>();
+        services.AddMessageHandler<ExecuteReportCheckV1, StepCommandConsumer<ExecuteReportCheckV1>>();
+        services.AddMessageHandler<ResearchRunCompletedV1, RunCompletedConsumer>();
         services.AddProblemDetailsDefaults();
         return builder;
     }

@@ -563,7 +563,6 @@
         "type": "Project",
         "dependencies": {
           "AgentExecution.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -573,6 +572,7 @@
           "AgentExecution.Adapters": "[1.0.0, )",
           "AgentExecution.EntryPoints": "[1.0.0, )",
           "ResearchAgent.Ai": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -596,7 +596,6 @@
         "type": "Project",
         "dependencies": {
           "Knowledge.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -606,6 +605,7 @@
           "Knowledge.Adapters": "[1.0.0, )",
           "Knowledge.EntryPoints": "[1.0.0, )",
           "ResearchAgent.Ai": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -633,7 +633,6 @@
         "type": "Project",
         "dependencies": {
           "Orchestration.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -643,6 +642,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "Orchestration.Adapters": "[1.0.0, )",
           "Orchestration.EntryPoints": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -663,7 +663,6 @@
         "type": "Project",
         "dependencies": {
           "Provenance.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -672,6 +671,7 @@
         "dependencies": {
           "Provenance.Adapters": "[1.0.0, )",
           "Provenance.EntryPoints": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
@@ -720,6 +720,8 @@
           "Dapper": "[2.1.100, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.14, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.15, )",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.15, )",
+          "Microsoft.Extensions.Options.DataAnnotations": "[10.0.15, )",
           "Npgsql": "[10.0.4, )",
           "ResearchAgent.Application.Abstractions": "[1.0.0, )"
         }
@@ -764,7 +766,6 @@
       "sources.entrypoints": {
         "type": "Project",
         "dependencies": {
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )",
           "Sources.Application": "[1.0.0, )"
         }
@@ -791,12 +792,20 @@
           "ResearchAgent.SharedKernel": "[1.0.0, )"
         }
       },
+      "telemetry.entrypoints": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Web": "[1.0.0, )",
+          "Telemetry.Application": "[1.0.0, )"
+        }
+      },
       "telemetry.host": {
         "type": "Project",
         "dependencies": {
           "ResearchAgent.ServiceDefaults": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )",
-          "Telemetry.Adapters": "[1.0.0, )"
+          "Telemetry.Adapters": "[1.0.0, )",
+          "Telemetry.EntryPoints": "[1.0.0, )"
         }
       },
       "AngleSharp": {

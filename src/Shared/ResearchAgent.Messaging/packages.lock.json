@@ -146,6 +146,8 @@
           "Dapper": "[2.1.100, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.14, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.15, )",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.15, )",
+          "Microsoft.Extensions.Options.DataAnnotations": "[10.0.15, )",
           "Npgsql": "[10.0.4, )",
           "ResearchAgent.Application.Abstractions": "[1.0.0, )"
         }

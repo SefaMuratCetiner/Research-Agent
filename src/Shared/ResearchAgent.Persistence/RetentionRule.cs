@@ -1,4 +1,4 @@
-namespace ResearchAgent.Messaging;
+namespace ResearchAgent.Persistence;
 
 /// <summary>
 /// Rows of one table that may be deleted once they are older than <see cref="Age"/>. <see cref="Selection"/> is the

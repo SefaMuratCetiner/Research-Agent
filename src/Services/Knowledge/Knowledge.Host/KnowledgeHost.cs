@@ -1,10 +1,13 @@
 using Knowledge.Adapters;
-using Knowledge.Application;
 using Knowledge.Application.Common;
+using Knowledge.Application;
+using Knowledge.EntryPoints.ArchiveRun;
+using Knowledge.EntryPoints.EmbedPendingFindings;
 using Knowledge.EntryPoints;
 using Npgsql;
-using ResearchAgent.Ai;
 using ResearchAgent.Ai.Common;
+using ResearchAgent.Ai;
+using ResearchAgent.Contracts.Runs;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.ServiceDefaults;
@@ -51,9 +54,11 @@ public static class KnowledgeHost
             messaging.ServiceName = ServiceName;
         });
         services.AddAiEmbeddings(configuration);
-        services.AddKnowledgeAdapters();
+        services.AddScoped<IKnowledgeStore, KnowledgeStore>();
         services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
-        services.AddKnowledgeEntryPoints();
+        services.AddMessageHandler<ResearchRunCompletedV1, ResearchRunCompletedConsumer>();
+        services.AddHostedService<EmbeddingJob>();
+        services.AddEndpoints(EntryPointsModule.Assembly);
         services.AddProblemDetailsDefaults();
         return builder;
     }

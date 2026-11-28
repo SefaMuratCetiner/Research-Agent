@@ -1,13 +1,11 @@
 using AgentExecution.Application.ExecuteStep;
 using AgentExecution.Application.StartStep;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using ResearchAgent.Application.Abstractions.Callers;
 using ResearchAgent.Application.Abstractions.Correlation;
 using ResearchAgent.Application.Abstractions.Mediator;
 using ResearchAgent.Application.Abstractions.MessageHandling;
 using ResearchAgent.Contracts.Common;
-using ResearchAgent.Messaging;
 using ResearchAgent.SharedKernel;
 
 namespace AgentExecution.EntryPoints.ExecuteStep;
@@ -17,7 +15,7 @@ namespace AgentExecution.EntryPoints.ExecuteStep;
 /// orchestrator's lease runs from here; this delivery's inbox row stays with the step itself. Then the step, telling
 /// the use case whether this is the last delivery.
 /// </summary>
-public sealed class StepCommandConsumer<TCommand>(ISender sender, IServiceScopeFactory scopes, IOptions<MessagingOptions> messaging)
+public sealed class StepCommandConsumer<TCommand>(ISender sender, IServiceScopeFactory scopes)
     : IMessageHandler<TCommand>
     where TCommand : IIntegrationMessage
 {
@@ -34,6 +32,6 @@ public sealed class StepCommandConsumer<TCommand>(ISender sender, IServiceScopeF
             }
         }
 
-        return await sender.Send(new ExecuteStepCommand(message, LastDelivery: context.DeliveryAttempt > messaging.Value.RetryDelaysSeconds.Length), cancellationToken);
+        return await sender.Send(new ExecuteStepCommand(message, context.LastDelivery), cancellationToken);
     }
 }

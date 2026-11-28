@@ -1,20 +1,9 @@
-using Knowledge.EntryPoints.ArchiveRun;
-using Knowledge.EntryPoints.EmbedPendingFindings;
-using Microsoft.Extensions.DependencyInjection;
-using ResearchAgent.Contracts.Runs;
-using ResearchAgent.Messaging;
-using ResearchAgent.Web;
+using System.Reflection;
 
 namespace Knowledge.EntryPoints;
 
-/// <summary>Registration entry point of the entry-point ring: endpoints, the consumer and the embedding job.</summary>
+/// <summary>Marks the entry-point ring for the host, which registers its endpoints, consumers and jobs.</summary>
 public static class EntryPointsModule
 {
-    public static IServiceCollection AddKnowledgeEntryPoints(this IServiceCollection services)
-    {
-        services.AddMessageHandler<ResearchRunCompletedV1, ResearchRunCompletedConsumer>();
-        services.AddHostedService<EmbeddingJob>();
-        services.AddEndpoints(typeof(EntryPointsModule).Assembly);
-        return services;
-    }
+    public static Assembly Assembly => typeof(EntryPointsModule).Assembly;
 }

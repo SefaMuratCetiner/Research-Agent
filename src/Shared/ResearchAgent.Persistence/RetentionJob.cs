@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using ResearchAgent.SharedKernel;
 
-namespace ResearchAgent.Messaging;
+namespace ResearchAgent.Persistence;
 
 /// <summary>
 /// Deletes rows that every <see cref="RetentionRule"/> allows: published outbox rows and old inbox rows by default,

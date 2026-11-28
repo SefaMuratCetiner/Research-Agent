@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Ports for model access, in plain .NET types. Cores reference this; provider SDKs stay in ResearchAgent.Ai. -->
+  <!-- Ports for model access and the budget rule for model calls, in plain .NET types. Cores reference this; provider SDKs, routes and prices stay in ResearchAgent.Ai. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14</LangVersion>

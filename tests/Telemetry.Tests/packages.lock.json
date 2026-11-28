@@ -163,13 +163,37 @@
           "xunit.v3.runner.common": "[4.0.3]"
         }
       },
+      "researchagent.application.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Contracts": "[1.0.0, )",
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "researchagent.contracts": {
+        "type": "Project"
+      },
       "researchagent.sharedkernel": {
         "type": "Project"
+      },
+      "researchagent.web": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Application.Abstractions": "[1.0.0, )",
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
       },
       "telemetry.application": {
         "type": "Project",
         "dependencies": {
           "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "telemetry.entrypoints": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Web": "[1.0.0, )",
+          "Telemetry.Application": "[1.0.0, )"
         }
       }
     }

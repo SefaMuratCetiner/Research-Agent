@@ -10,6 +10,7 @@
     <ProjectReference Include="..\Knowledge.EntryPoints\Knowledge.EntryPoints.csproj" />
     <ProjectReference Include="..\Knowledge.Adapters\Knowledge.Adapters.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.Ai\ResearchAgent.Ai.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>

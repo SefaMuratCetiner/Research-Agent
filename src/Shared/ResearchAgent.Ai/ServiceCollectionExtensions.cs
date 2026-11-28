@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<AiOptions>, AiOptionsValidator>());
         services.TryAddSingleton<PriceCalculator>();
         services.TryAddSingleton<RouteResolver>();
+        services.TryAddSingleton<ICallPricing, ConfiguredCallPricing>();
         return services;
     }
 
@@ -42,8 +43,7 @@ public static class ServiceCollectionExtensions
             new BudgetingTextGenerator(
                 sp.GetRequiredService<RoutingTextGenerator>(),
                 sp.GetRequiredService<IBudgetMeter>(),
-                sp.GetRequiredService<RouteResolver>(),
-                sp.GetRequiredService<PriceCalculator>(),
+                sp.GetRequiredService<ICallPricing>(),
                 sp.GetRequiredService<IUsageRecorder>()),
             sp.GetRequiredService<IModelCallStore>(),
             sp.GetRequiredService<IUsageRecorder>(),

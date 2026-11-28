@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
+using Telemetry.Application;
 
-namespace Telemetry.Application;
+namespace Telemetry.EntryPoints.Common;
 
 /// <summary>
 /// Reads OTLP/HTTP JSON (the protobuf JSON mapping: enums as integers, 64-bit numbers as strings). Only HTTP spans

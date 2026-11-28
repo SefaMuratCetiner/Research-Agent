@@ -10,6 +10,7 @@
     <ProjectReference Include="..\Orchestration.EntryPoints\Orchestration.EntryPoints.csproj" />
     <ProjectReference Include="..\Orchestration.Adapters\Orchestration.Adapters.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <ProjectReference Include="..\..\..\Shared\ResearchAgent.Messaging\ResearchAgent.Messaging.csproj" />
     <ProjectReference Include="..\..\..\Shared\ResearchAgent.ServiceDefaults\ResearchAgent.ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>

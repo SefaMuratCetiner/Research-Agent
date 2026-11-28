@@ -1,4 +1,6 @@
-namespace Telemetry.Host;
+using Microsoft.AspNetCore.Http;
+
+namespace Telemetry.EntryPoints.Common;
 
 internal static class Otlp
 {

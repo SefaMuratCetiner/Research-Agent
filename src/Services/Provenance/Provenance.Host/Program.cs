@@ -1,8 +1,14 @@
 using Npgsql;
 using Provenance.Adapters;
-using Provenance.Application;
 using Provenance.Application.Common;
+using Provenance.Application;
+using Provenance.EntryPoints.RecordMessage;
 using Provenance.EntryPoints;
+using ResearchAgent.Contracts.Operations;
+using ResearchAgent.Contracts.Runs;
+using ResearchAgent.Contracts.Sources;
+using ResearchAgent.Contracts.Steps;
+using ResearchAgent.Contracts.Usage;
 using ResearchAgent.Messaging;
 using ResearchAgent.Persistence;
 using ResearchAgent.ServiceDefaults;
@@ -32,9 +38,17 @@ builder.Services.AddRabbitMessaging(messaging =>
     messaging.ConnectionString = configuration.GetConnectionString("rabbitmq") ?? messaging.ConnectionString;
     messaging.ServiceName = serviceName;
 });
-builder.Services.AddProvenanceAdapters();
+builder.Services.AddScoped<ILedger, PostgresLedger>();
 builder.Services.AddUseCases(typeof(ApplicationModule).Assembly, ApplicationModule.UseCases);
-builder.Services.AddProvenanceEntryPoints();
+builder.Services.AddEndpoints(EntryPointsModule.Assembly);
+// Every event that matters for audit: run lifecycle, step results, captured sources, each priced call and operator replays.
+builder.Services.AddMessageHandler<ResearchRunStartedV1, LedgerConsumer<ResearchRunStartedV1>>();
+builder.Services.AddMessageHandler<ResearchRunCompletedV1, LedgerConsumer<ResearchRunCompletedV1>>();
+builder.Services.AddMessageHandler<AgentStepCompletedV1, LedgerConsumer<AgentStepCompletedV1>>();
+builder.Services.AddMessageHandler<AgentStepFailedV1, LedgerConsumer<AgentStepFailedV1>>();
+builder.Services.AddMessageHandler<SourcesCapturedV1, LedgerConsumer<SourcesCapturedV1>>();
+builder.Services.AddMessageHandler<TokenUsageRecordedV1, LedgerConsumer<TokenUsageRecordedV1>>();
+builder.Services.AddMessageHandler<DeadLettersReplayedV1, LedgerConsumer<DeadLettersReplayedV1>>();
 builder.Services.AddProblemDetailsDefaults();
 
 var app = builder.Build();

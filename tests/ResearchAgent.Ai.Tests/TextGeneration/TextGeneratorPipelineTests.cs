@@ -74,7 +74,7 @@ public sealed class TextGeneratorPipelineTests
         var usage = new UsageCollector();
         var store = new MemoryStore();
         var generator = new CachingTextGenerator(
-            new BudgetingTextGenerator(new RoutingTextGenerator([openAi, anthropic], routes, prices), meter, routes, prices, usage),
+            new BudgetingTextGenerator(new RoutingTextGenerator([openAi, anthropic], routes, prices), meter, new ConfiguredCallPricing(routes, prices), usage),
             store, usage, new FixedClock());
         return (generator, openAi, anthropic, meter, usage, store);
     }

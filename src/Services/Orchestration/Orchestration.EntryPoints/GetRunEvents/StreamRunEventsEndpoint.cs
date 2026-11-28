@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Orchestration.Application.Common;
 using Orchestration.Application.GetRunEvents;
 using Orchestration.EntryPoints.Common;
 using ResearchAgent.Application.Abstractions.Mediator;
@@ -24,7 +23,6 @@ public sealed class StreamRunEventsEndpoint : IEndpoint<ResearchRunsGroup>
         Guid runId,
         [FromHeader(Name = "Last-Event-ID")] string? lastEventId,
         ISender sender,
-        IRunEventSignal signal,
         CancellationToken cancellationToken)
     {
         var after = long.TryParse(lastEventId, out var parsed) && parsed > 0 ? parsed : 0;
@@ -36,7 +34,7 @@ public sealed class StreamRunEventsEndpoint : IEndpoint<ResearchRunsGroup>
             return ResultHttp.Problem(first.Error);
         }
 
-        return TypedResults.ServerSentEvents(ReadEvents(runId, after, first.Value, sender, signal, cancellationToken));
+        return TypedResults.ServerSentEvents(ReadEvents(runId, after, first.Value, sender, cancellationToken));
     }
 
     internal static async IAsyncEnumerable<SseItem<string>> ReadEvents(
@@ -44,7 +42,6 @@ public sealed class StreamRunEventsEndpoint : IEndpoint<ResearchRunsGroup>
         long after,
         RunEventsPage first,
         ISender sender,
-        IRunEventSignal signal,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var page = first;
@@ -56,17 +53,13 @@ public sealed class StreamRunEventsEndpoint : IEndpoint<ResearchRunsGroup>
                 yield return new SseItem<string>(item.DataJson, item.Type) { EventId = item.Sequence.ToString(System.Globalization.CultureInfo.InvariantCulture) };
             }
 
-            if (page.Events.Count == 0)
+            if (page.Events.Count == 0 && page.RunFinished)
             {
-                if (page.RunFinished)
-                {
-                    yield break;
-                }
-
-                await signal.WaitAsync(runId, _heartbeatInterval, cancellationToken);
+                yield break;
             }
 
-            var next = await sender.Send(new GetRunEventsQuery(runId, after), cancellationToken);
+            // An empty page waits in the use case for the next event, at most one heartbeat interval.
+            var next = await sender.Send(new GetRunEventsQuery(runId, after, WaitUpTo: _heartbeatInterval), cancellationToken);
             if (next.IsFailure)
             {
                 yield break;

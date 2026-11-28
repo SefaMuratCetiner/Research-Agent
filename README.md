@@ -20,13 +20,15 @@ The design and its decision records are in the architecture document (Claude Doc
 | Telemetry ingest | `src/Services/Telemetry` | Request/response and error records from OTLP, in Postgres. | OTel Collector |
 
 Each service has its own Postgres database and follows the same rings: `Domain` (Orchestration only), `Application`
-(use cases and ports, no framework or vendor packages), `Adapters`, `EntryPoints`, `Host` (the composition root).
+(use cases and ports, no framework or vendor packages), `Adapters`, `EntryPoints` (endpoints, consumers and jobs that
+only send use cases; Telemetry ingest writes through its store port, without the mediator), `Host` (the composition root, the only place that registers services in DI).
 `tests/Architecture.Tests` enforces this on the compiled assemblies.
 
 Shared code in `src/Shared`: `SharedKernel` (Result, AppError, Money, clock, ids), `Contracts` (messages and internal HTTP
-shapes), `Application.Abstractions` (mediator, unit of work, outbox, message handler ports), `Persistence`
-(Dapper/Npgsql unit of work with outbox and inbox, migration runner), `Messaging` (RabbitMQ topology, outbox relay,
-consumer with retry queues and dead-letter queue, replay), `Ai.Abstractions` and `Ai` (Anthropic and OpenAI providers
+shapes), `Application.Abstractions` (mediator, unit of work, outbox, message handler ports, and the shared dead-letter replay
+use case), `Persistence` (Dapper/Npgsql unit of work with outbox and inbox, migration runner, retention job),
+`Messaging` (the RabbitMQ transport: topology, outbox relay, consumer with retry queues and dead letters),
+`Ai.Abstractions` (model ports and the budget rule) and `Ai` (Anthropic and OpenAI providers, routes and prices,
 behind a cache → budget → routing pipeline), `ServiceDefaults`, `Web`.
 
 ## How a run works

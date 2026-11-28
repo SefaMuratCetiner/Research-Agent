@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Telemetry.Application;
+using Telemetry.EntryPoints.Common;
 
-namespace Telemetry.Tests.Application;
+namespace Telemetry.Tests.EntryPoints.Common;
 
 public sealed class OtlpParserTests
 {

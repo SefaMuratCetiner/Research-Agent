@@ -16,7 +16,7 @@ public sealed class StartResearchRunEndpoint : IEndpoint<ResearchRunsGroup>
         app.MapPost("/", Handle)
             .Produces<StartResearchRunAccepted>(StatusCodes.Status202Accepted)
             .Produces<StartResearchRunAccepted>(StatusCodes.Status200OK)
-            .ProducesValidationProblem();
+            .ProducesProblem(StatusCodes.Status400BadRequest);
 
     internal static async Task<IResult> Handle(
         StartResearchRunBody body,
@@ -24,12 +24,8 @@ public sealed class StartResearchRunEndpoint : IEndpoint<ResearchRunsGroup>
         ISender sender,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(body.Question))
-        {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["question"] = ["The question is required."] });
-        }
-
-        var result = await sender.Send(new StartResearchRunCommand(body.Question, body.BudgetUsd, idempotencyKey), cancellationToken);
+        // The run itself rejects an empty question (orchestration.question_required), so no rule is repeated here.
+        var result = await sender.Send(new StartResearchRunCommand(body.Question ?? string.Empty, body.BudgetUsd, idempotencyKey), cancellationToken);
         return result.ToHttp(started =>
         {
             var location = $"/research-runs/{started.RunId}";

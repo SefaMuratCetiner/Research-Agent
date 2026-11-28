@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "researchagent.application.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Contracts": "[1.0.0, )",
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "researchagent.contracts": {
+        "type": "Project"
+      },
+      "researchagent.sharedkernel": {
+        "type": "Project"
+      },
+      "researchagent.web": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.Application.Abstractions": "[1.0.0, )",
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "telemetry.application": {
+        "type": "Project",
+        "dependencies": {
+          "ResearchAgent.SharedKernel": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

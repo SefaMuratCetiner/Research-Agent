@@ -350,7 +350,6 @@
         "type": "Project",
         "dependencies": {
           "AgentExecution.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -360,6 +359,7 @@
           "AgentExecution.Adapters": "[1.0.0, )",
           "AgentExecution.EntryPoints": "[1.0.0, )",
           "ResearchAgent.Ai": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -383,7 +383,6 @@
         "type": "Project",
         "dependencies": {
           "Knowledge.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -393,6 +392,7 @@
           "Knowledge.Adapters": "[1.0.0, )",
           "Knowledge.EntryPoints": "[1.0.0, )",
           "ResearchAgent.Ai": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -420,7 +420,6 @@
         "type": "Project",
         "dependencies": {
           "Orchestration.Application": "[1.0.0, )",
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )"
         }
       },
@@ -430,6 +429,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "Orchestration.Adapters": "[1.0.0, )",
           "Orchestration.EntryPoints": "[1.0.0, )",
+          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -511,7 +511,6 @@
       "sources.entrypoints": {
         "type": "Project",
         "dependencies": {
-          "ResearchAgent.Messaging": "[1.0.0, )",
           "ResearchAgent.Web": "[1.0.0, )",
           "Sources.Application": "[1.0.0, )"
         }

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ResearchAgent.Messaging;
+namespace ResearchAgent.Persistence;
 
 /// <summary>Configuration section <c>Retention</c>: how long handled messages are kept.</summary>
 public sealed class RetentionOptions
